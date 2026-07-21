@@ -611,7 +611,7 @@ List<Widget> _buildDatapathWidgets(DatapathState datapathState, bool isSingleCyc
       left: xPC,
       // MouseRegion detecta cuando el ratón entra o sale de su área.
       child: MouseRegion(
-        onEnter: (_) => datapathState.setHoverInfo('PC: ${formatSingleRegisterHover(datapathState.pcValue, datapathState.busValues['mux_pc_bus'])}'),
+        onEnter: (_) => datapathState.setHoverInfo('reg PC: ${formatSingleRegisterHover(datapathState.pcValue, datapathState.busValues['pc_bus'])}'),
         onExit: (_) => datapathState.setHoverInfo(''),
         child: PcWidget(
           key: datapathState.pcKey,

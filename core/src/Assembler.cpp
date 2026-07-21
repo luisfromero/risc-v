@@ -1,4 +1,6 @@
 #include "Assembler.h"
+#include <fstream>
+#include <iterator>
 
 // --- Funciones de ayuda para manipulación de strings ---
 namespace {
@@ -37,9 +39,29 @@ RISCVAssembler::RISCVAssembler(std::ostream* log_stream) : m_log(log_stream) {
         {"x31", "x31"}
     };
 
-    // Inicializa la base de datos de instrucciones
-    // NOTA: Sería ideal cargar esto desde el mismo JSON que usa ControlUnit para mantener la consistencia.
-    instruction_db = {
+    // Intentar cargar la base de datos de instrucciones desde instruction_data.dat/map
+    bool loaded_from_file = false;
+    try{
+    std::ifstream infile("../resources/instruction_data.dat");
+    if (infile) {
+        std::string line;
+        while (std::getline(infile, line)) {
+            if (line.empty() || line[0] == '#') continue;
+            std::istringstream iss(line);
+            std::string mnemonic, type, opcode, funct3, funct7;
+            iss >> mnemonic >> type >> opcode;
+            if (!(iss >> funct3)) funct3 = "";
+            if (!(iss >> funct7)) funct7 = "";
+            instruction_db.push_back({mnemonic, type, opcode, funct3, funct7});
+        }
+        loaded_from_file = !instruction_db.empty();
+    }
+}catch(...){
+    }
+    // Ignorar errores de archivo
+    // Fallback: usar la definición hardcodeada si no se pudo cargar el archivo
+    if (!loaded_from_file) {
+        instruction_db = {
 {"add","R","0110011","000","0000000"},
 {"sub","R","0110011","000","0100000"},
 {"sll","R","0110011","001","0000000"},
@@ -53,7 +75,7 @@ RISCVAssembler::RISCVAssembler(std::ostream* log_stream) : m_log(log_stream) {
 {"addw","R","0111011","000","0000000"},
 {"subw","R","0111011","000","0100000"},
 {"sllw","R","0111011","001","0000000"},
-{"slrw","R","0111011","101","0000000"},
+{"srlw","R","0111011","101","0000000"},
 {"sraw","R","0111011","101","0100000"},
 {"addi","I","0010011","000",""},
 {"lb","I","0000011","000",""},
@@ -69,7 +91,7 @@ RISCVAssembler::RISCVAssembler(std::ostream* log_stream) : m_log(log_stream) {
 {"slti","I","0010011","010",""},
 {"sltiu","I","0010011","011",""},
 {"xori","I","0010011","100",""},
-{"slri","I","0010011","101","0000000"},
+{"srli","I","0010011","101","0000000"},
 {"srai","I","0010011","101","0100000"},
 {"ori","I","0010011","110",""},
 {"andi","I","0010011","111",""},
@@ -108,6 +130,7 @@ RISCVAssembler::RISCVAssembler(std::ostream* log_stream) : m_log(log_stream) {
 {"rem","R","0110011","110","0000001"},
 {"remu","R","0110011","111","0000001"}
 };
+}
 }
 
 std::vector<uint8_t> RISCVAssembler::assemble_program(const std::string& source_code) {

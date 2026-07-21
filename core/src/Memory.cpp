@@ -11,7 +11,7 @@ void Memory::clear() {
 
 // Lee 32 bits (una palabra) de una dirección de memoria.
 
-uint32_t Memory::read_word(uint32_t address, bool cyclic) {
+uint32_t Memory::read_word(uint32_t address, bool cyclic) const {
     if (!cyclic &&(address + 3 >= mem.size())) {
         throw std::out_of_range("Memory read access out of bounds");
     }

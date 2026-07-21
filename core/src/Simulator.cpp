@@ -3,8 +3,11 @@
 #include <stdexcept>
 #include <algorithm> // Para std::max
 #include <sstream>
-#include <vector>
+#include <vector> // Para std::vector
+#include <iomanip> // Para std::setw, std::setfill
 #include "ControlTableData.h" // Para el namespace ControlWord
+#include "nlohmann/json.hpp" // Para la nueva función de historial
+
 
 // Límite para la ejecución automática para evitar bucles infinitos no detectados.
 #define MAX_STEPS 1000
@@ -34,6 +37,117 @@ void copy_pipeline_registers_to_out(DatapathState& datapath) {
     datapath.Pipe_MEM_WB_RM_out=datapath.Pipe_MEM_WB_RM;
     datapath.Pipe_MEM_WB_RD_out=datapath.Pipe_MEM_WB_RD;
     }
+
+template <typename T>
+static nlohmann::json signal_to_json(const Signal<T>& s) {
+    return {
+        {"value", s.value},
+        {"ready_at", s.ready_at},
+        {"is_active", s.is_active}
+    };
+}
+
+static nlohmann::json datapath_state_to_json(const DatapathState& state) {
+    return {
+        {"PC", signal_to_json(state.bus_PC)},
+        {"Instr", signal_to_json(state.bus_Instr)},
+        {"opcode", signal_to_json(state.bus_opcode)},
+        {"funct3", signal_to_json(state.bus_funct3)},
+        {"funct7", signal_to_json(state.bus_funct7)},
+        {"DA", signal_to_json(state.bus_DA)},
+        {"DB", signal_to_json(state.bus_DB)},
+        {"DC", signal_to_json(state.bus_DC)},
+        {"A", signal_to_json(state.bus_A)},
+        {"B", signal_to_json(state.bus_B)},
+        {"imm", signal_to_json(state.bus_imm)},
+        {"immExt", signal_to_json(state.bus_immExt)},
+        {"ALU_A", signal_to_json(state.bus_ALU_A)},
+        {"ALU_B", signal_to_json(state.bus_ALU_B)},
+        {"ALU_result", signal_to_json(state.bus_ALU_result)},
+        {"ALU_zero", signal_to_json(state.bus_ALU_zero)},
+        {"Control", signal_to_json(state.bus_Control)},
+        {"PCsrc", signal_to_json(state.bus_PCsrc)},
+        {"ALUsrc", signal_to_json(state.bus_ALUsrc)},
+        {"ResSrc", signal_to_json(state.bus_ResSrc)},
+        {"ImmSrc", signal_to_json(state.bus_ImmSrc)},
+        {"ALUctr", signal_to_json(state.bus_ALUctr)},
+        {"BRwr", signal_to_json(state.bus_BRwr)},
+        {"MemWr", signal_to_json(state.bus_MemWr)},
+        {"Mem_address", signal_to_json(state.bus_Mem_address)},
+        {"Mem_write_data", signal_to_json(state.bus_Mem_write_data)},
+        {"Mem_read_data", signal_to_json(state.bus_Mem_read_data)},
+        {"C", signal_to_json(state.bus_C)},
+        {"PC_plus4", signal_to_json(state.bus_PC_plus4)},
+        {"PC_dest", signal_to_json(state.bus_PC_dest)},
+        {"PC_next", signal_to_json(state.bus_PC_next)},
+        {"branch_taken", signal_to_json(state.bus_branch_taken)},
+        {"criticalTime", state.criticalTime},
+        {"totalMicroCycles", state.total_micro_cycles},
+        {"instruction_cptr", state.instruction_cptr},
+        {"Pipe_IF_instruction_cptr", state.Pipe_IF_instruction_cptr},
+        {"Pipe_ID_instruction_cptr", state.Pipe_ID_instruction_cptr},
+        {"Pipe_EX_instruction_cptr", state.Pipe_EX_instruction_cptr},
+        {"Pipe_MEM_instruction_cptr", state.Pipe_MEM_instruction_cptr},
+        {"Pipe_WB_instruction_cptr", state.Pipe_WB_instruction_cptr},
+        {"Pipe_IF_instruction", state.Pipe_IF_instruction},
+        {"Pipe_ID_instruction", state.Pipe_ID_instruction},
+        {"Pipe_EX_instruction", state.Pipe_EX_instruction},
+        {"Pipe_MEM_instruction", state.Pipe_MEM_instruction},
+        {"Pipe_WB_instruction", state.Pipe_WB_instruction},
+        {"Pipe_IF_ID_NPC", signal_to_json(state.Pipe_IF_ID_NPC)},
+        {"Pipe_IF_ID_NPC_out", signal_to_json(state.Pipe_IF_ID_NPC_out)},
+        {"Pipe_IF_ID_Instr", signal_to_json(state.Pipe_IF_ID_Instr)},
+        {"Pipe_IF_ID_Instr_out", signal_to_json(state.Pipe_IF_ID_Instr_out)},
+        {"Pipe_IF_ID_PC", signal_to_json(state.Pipe_IF_ID_PC)},
+        {"Pipe_IF_ID_PC_out", signal_to_json(state.Pipe_IF_ID_PC_out)},
+        {"Pipe_ID_EX_Control", signal_to_json(state.Pipe_ID_EX_Control)},
+        {"Pipe_ID_EX_Control_out", signal_to_json(state.Pipe_ID_EX_Control_out)},
+        {"Pipe_ID_EX_NPC", signal_to_json(state.Pipe_ID_EX_NPC)},
+        {"Pipe_ID_EX_NPC_out", signal_to_json(state.Pipe_ID_EX_NPC_out)},
+        {"Pipe_ID_EX_A", signal_to_json(state.Pipe_ID_EX_A)},
+        {"Pipe_ID_EX_A_out", signal_to_json(state.Pipe_ID_EX_A_out)},
+        {"Pipe_ID_EX_B", signal_to_json(state.Pipe_ID_EX_B)},
+        {"Pipe_ID_EX_B_out", signal_to_json(state.Pipe_ID_EX_B_out)},
+        {"Pipe_ID_EX_RD", signal_to_json(state.Pipe_ID_EX_RD)},
+        {"Pipe_ID_EX_RD_out", signal_to_json(state.Pipe_ID_EX_RD_out)},
+        {"Pipe_ID_EX_RS1", signal_to_json(state.Pipe_ID_EX_RS1)},
+        {"Pipe_ID_EX_RS1_out", signal_to_json(state.Pipe_ID_EX_RS1_out)},
+        {"Pipe_ID_EX_RS2", signal_to_json(state.Pipe_ID_EX_RS2)},
+        {"Pipe_ID_EX_RS2_out", signal_to_json(state.Pipe_ID_EX_RS2_out)},
+        {"Pipe_ID_EX_Imm", signal_to_json(state.Pipe_ID_EX_Imm)},
+        {"Pipe_ID_EX_Imm_out", signal_to_json(state.Pipe_ID_EX_Imm_out)},
+        {"Pipe_ID_EX_PC", signal_to_json(state.Pipe_ID_EX_PC)},
+        {"Pipe_ID_EX_PC_out", signal_to_json(state.Pipe_ID_EX_PC_out)},
+        {"Pipe_EX_MEM_Control", signal_to_json(state.Pipe_EX_MEM_Control)},
+        {"Pipe_EX_MEM_Control_out", signal_to_json(state.Pipe_EX_MEM_Control_out)},
+        {"Pipe_EX_MEM_NPC", signal_to_json(state.Pipe_EX_MEM_NPC)},
+        {"Pipe_EX_MEM_NPC_out", signal_to_json(state.Pipe_EX_MEM_NPC_out)},
+        {"Pipe_EX_MEM_ALU_result", signal_to_json(state.Pipe_EX_MEM_ALU_result)},
+        {"Pipe_EX_MEM_ALU_result_out", signal_to_json(state.Pipe_EX_MEM_ALU_result_out)},
+        {"Pipe_EX_MEM_B", signal_to_json(state.Pipe_EX_MEM_B)},
+        {"Pipe_EX_MEM_B_out", signal_to_json(state.Pipe_EX_MEM_B_out)},
+        {"Pipe_EX_MEM_RD", signal_to_json(state.Pipe_EX_MEM_RD)},
+        {"Pipe_EX_MEM_RD_out", signal_to_json(state.Pipe_EX_MEM_RD_out)},
+        {"Pipe_MEM_WB_Control", signal_to_json(state.Pipe_MEM_WB_Control)},
+        {"Pipe_MEM_WB_Control_out", signal_to_json(state.Pipe_MEM_WB_Control_out)},
+        {"Pipe_MEM_WB_NPC", signal_to_json(state.Pipe_MEM_WB_NPC)},
+        {"Pipe_MEM_WB_NPC_out", signal_to_json(state.Pipe_MEM_WB_NPC_out)},
+        {"Pipe_MEM_WB_ALU_result", signal_to_json(state.Pipe_MEM_WB_ALU_result)},
+        {"Pipe_MEM_WB_ALU_result_out", signal_to_json(state.Pipe_MEM_WB_ALU_result_out)},
+        {"Pipe_MEM_WB_RM", signal_to_json(state.Pipe_MEM_WB_RM)},
+        {"Pipe_MEM_WB_RM_out", signal_to_json(state.Pipe_MEM_WB_RM_out)},
+        {"Pipe_MEM_WB_RD", signal_to_json(state.Pipe_MEM_WB_RD)},
+        {"Pipe_MEM_WB_RD_out", signal_to_json(state.Pipe_MEM_WB_RD_out)},
+        {"bus_stall", signal_to_json(state.bus_stall)},
+        {"bus_flush", signal_to_json(state.bus_flush)},
+        {"bus_ControlForwardA", signal_to_json(state.bus_ControlForwardA)},
+        {"bus_ControlForwardB", signal_to_json(state.bus_ControlForwardB)},
+        {"bus_ControlForwardM", signal_to_json(state.bus_ControlForwardM)},
+        {"bus_ForwardA", signal_to_json(state.bus_ForwardA)},
+        {"bus_ForwardB", signal_to_json(state.bus_ForwardB)},
+        {"bus_ForwardM", signal_to_json(state.bus_ForwardM)}
+    };
+}
 
 // Función de ayuda para extender el signo de un valor a 32 bits.
 static int32_t sign_extend32(uint32_t value, unsigned bits) {
@@ -65,10 +179,17 @@ std::string Simulator::disassemble(uint32_t instruction, const InstructionInfo* 
             oss << "x" << rd << ", x" << rs1 << ", x" << rs2;
             break;
 
-        case 'I': { // rd, rs1, imm12
+        case 'I': { // rd, rs1, imm12 (or rd, imm(rs1) for lw)
             uint32_t imm12 = (instruction >> 20) & 0xFFFu;
             int32_t imm = sign_extend32(imm12, 12);
-            oss << "x" << rd << ", x" << rs1 << ", " << imm;
+            
+            // LW usa formato de acceso a memoria como SW
+            if (std::string(info->instr) == "lw") {
+                oss << "x" << rd << ", " << imm << "(x" << rs1 << ")";
+            } else {
+                // Otras I-Type: addi, ori, slti, jalr, etc.
+                oss << "x" << rd << ", x" << rs1 << ", " << imm;
+            }
             break;
         }
 
@@ -144,6 +265,27 @@ Simulator::Simulator(size_t mem_size, PipelineModel model)
       // Reservar espacio para el historial para evitar realojamientos frecuentes
       history.reserve(1024);
       m_logfile << "--- Historia reservada ---" << std::endl;
+}
+
+// Nueva función para configurar los retardos de los componentes
+void Simulator::set_delays(uint32_t pc, uint32_t z_and, uint32_t adders,
+                           uint32_t muxes, uint32_t alu_d, uint32_t control,
+                           uint32_t memory, uint32_t regs, uint32_t reg_wr,
+                           uint32_t imm_ext) {
+    pc_delay   = pc;
+    delay_z_and = z_and;
+    adder.set_delay(adders);
+    adder4.set_delay(adders);
+    mux_PC.set_delay(muxes);
+    mux_B.set_delay(muxes);
+    mux_C.set_delay(muxes);
+    alu.set_delay(alu_d);
+    control_unit.set_delay(control);
+    i_mem.set_delay(memory);
+    d_mem.set_delay(memory);
+    register_file.set_delay(regs);
+    register_file.set_write_delay(reg_wr);
+    sign_extender.set_delay(imm_ext);
 }
 
 // Nueva función para configurar las opciones de riesgo
@@ -224,6 +366,15 @@ void Simulator::step() {
 
     }
 }
+
+int Simulator::stepsUntilN(int n) {
+    for (int i = 0; i < n; ++i) {
+        step();
+    }
+    return n;
+}
+
+
 
 // Ejecuta la simulación hasta que se alcanza un breakpoint, se detecta un bucle
 // o se llega al número máximo de pasos.
@@ -458,6 +609,68 @@ uint32_t Simulator::fetch() {
     
 }
 
+// --- Nueva funcionalidad para obtener el historial de estados de forma eficiente ---
+
+const char* Simulator::get_history_as_json() {
+    nlohmann::json all_states = nlohmann::json::array();
+
+    // Iteramos sobre el historial guardado. history_pointer nos dice cuántos estados válidos hay.
+    for (size_t i = 0; i < history_pointer; ++i) {
+        const auto& snapshot = history[i];
+        nlohmann::json state_json;
+
+        // 1. Información básica del snapshot
+        state_json["pc"] = snapshot.pc;
+        state_json["instruction"] = snapshot.instructionString;
+        state_json["cycle"] = snapshot.current_cycle;
+
+        // 2. Registros del snapshot
+        std::array<uint32_t, 32> regs_array;
+        for(size_t j = 0; j < 32; ++j) {
+            regs_array[j] = snapshot.register_file.readA(j);
+        }
+        state_json["registers_array"] = regs_array;
+
+        // 3. Memoria de datos del snapshot (solo palabras no nulas)
+        nlohmann::json mem_json;
+        const auto& mem_obj = snapshot.d_mem;
+        for (uint32_t addr = 0; addr < DMEM_SIZE; addr += 4) {
+            try {
+                // Leemos la palabra sin generar logs internos de la memoria
+                uint32_t word = mem_obj.read_word(addr, false); 
+                if (word != 0) {
+                    std::ostringstream addr_hex;
+                    addr_hex << "0x" << std::hex << std::setw(4) << std::setfill('0') << addr;
+                    
+                    std::ostringstream word_str;
+                    word_str << "0x" << std::hex << std::setw(8) << std::setfill('0') << word << " (" << std::dec << word << ")";
+                    mem_json[addr_hex.str()] = word_str.str();
+                }
+            } catch (const std::out_of_range&) {
+                break; // Fin de la memoria
+            }
+        }
+        state_json["data_memory"] = mem_json;
+        state_json["datapath"] = datapath_state_to_json(snapshot.datapath);
+
+        all_states.push_back(state_json);
+    }
+
+    // Usamos una variable estática para que la memoria del string persista tras el retorno.
+    // thread_local es más seguro en entornos multihilo.
+    thread_local static std::string result_json_str;
+    try {
+        result_json_str = all_states.dump();
+    } catch (const nlohmann::json::exception& e) {
+        // En caso de error de serialización, devolvemos un JSON de error.
+        thread_local static std::string error_str;
+        error_str = std::string("{\"error\": \"JSON serialization failed: ") + e.what() + "\"}";
+        return error_str.c_str();
+    }
+    
+    return result_json_str.c_str();
+}
+
 
 /*
  * uint16_t controlWord(const InstructionInfo* info) {
@@ -530,7 +743,7 @@ void Simulator::simulate_single_cycle(uint32_t instruction) {
     // --- INICIO DEL CICLO (t=0) ---
     // La única señal estable al inicio del ciclo es el PC.
     // Le ponemos 1 ps para ver su aparición
-    datapath.bus_PC = { pc, DELAY_PC };
+    datapath.bus_PC = { pc, pc_delay };
     uint32_t pc_plus_4 = adder4.add(pc);
     datapath.bus_PC_plus4 = { pc_plus_4,datapath.bus_PC.ready_at+ adder4.get_delay() };
 
@@ -715,7 +928,7 @@ void Simulator::simulate_single_cycle(uint32_t instruction) {
         take_branch = true;
     }
 
-    uint32_t tmptime5 = std::max(datapath.bus_ALU_zero.ready_at,datapath.bus_Control.ready_at)+DELAY_Z_AND; //Tiempo en llegar la sñal que controla el mux
+    uint32_t tmptime5 = std::max(datapath.bus_ALU_zero.ready_at,datapath.bus_Control.ready_at)+delay_z_and; //Tiempo en llegar la sñal que controla el mux
     
     datapath.bus_branch_taken = {take_branch, tmptime5};
     datapath.bus_PCsrc.ready_at = tmptime5;

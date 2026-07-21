@@ -1,0 +1,1186 @@
+{
+  "total_tests": 10,
+  "total_errors": 0,
+  "results": [
+    {
+      "success": true,
+      "seed": "71067983",
+      "total": 12,
+      "matches": 12,
+      "errors": 0,
+      "comparisons": [
+        {
+          "match": true,
+          "address": "0x00400000",
+          "assembly": "addi x8, x0, 256",
+          "expected": "0x10000413",
+          "actual": "0x10000413",
+          "difference": null,
+          "regenerated_asm": "addi x8, x0, 256"
+        },
+        {
+          "match": true,
+          "address": "0x00400004",
+          "assembly": "jal x0, 12",
+          "expected": "0x00C0006F",
+          "actual": "0x00C0006F",
+          "difference": null,
+          "regenerated_asm": "jal x0, 12"
+        },
+        {
+          "match": true,
+          "address": "0x00400008",
+          "assembly": "addi x9, x0, 70",
+          "expected": "0x04600493",
+          "actual": "0x04600493",
+          "difference": null,
+          "regenerated_asm": "addi x9, x0, 70"
+        },
+        {
+          "match": true,
+          "address": "0x0040000C",
+          "assembly": "lui x7, 6",
+          "expected": "0x000063B7",
+          "actual": "0x000063B7",
+          "difference": null,
+          "regenerated_asm": "lui x7, 0x6"
+        },
+        {
+          "match": true,
+          "address": "0x00400010",
+          "assembly": "sw x9, -4(x8)",
+          "expected": "0xFE942E23",
+          "actual": "0xFE942E23",
+          "difference": null,
+          "regenerated_asm": "sw x9, -4(x8)"
+        },
+        {
+          "match": true,
+          "address": "0x00400014",
+          "assembly": "lw x9, -4(x8)",
+          "expected": "0xFFC42483",
+          "actual": "0xFFC42483",
+          "difference": null,
+          "regenerated_asm": "lw x9, x8, -4"
+        },
+        {
+          "match": true,
+          "address": "0x00400018",
+          "assembly": "add x28, x10, x28",
+          "expected": "0x01C50E33",
+          "actual": "0x01C50E33",
+          "difference": null,
+          "regenerated_asm": "add x28, x10, x28"
+        },
+        {
+          "match": true,
+          "address": "0x0040001C",
+          "assembly": "lw x10, 12(x8)",
+          "expected": "0x00C42503",
+          "actual": "0x00C42503",
+          "difference": null,
+          "regenerated_asm": "lw x10, x8, 12"
+        },
+        {
+          "match": true,
+          "address": "0x00400020",
+          "assembly": "slt x18, x11, x7",
+          "expected": "0x0075A933",
+          "actual": "0x0075A933",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        },
+        {
+          "match": true,
+          "address": "0x00400024",
+          "assembly": "sub x28, x12, x7",
+          "expected": "0x40760E33",
+          "actual": "0x40760E33",
+          "difference": null,
+          "regenerated_asm": "sub x28, x12, x7"
+        },
+        {
+          "match": true,
+          "address": "0x00400028",
+          "assembly": "bne x28, x18, 8",
+          "expected": "0x012E1463",
+          "actual": "0x012E1463",
+          "difference": null,
+          "regenerated_asm": "bne x28, x18, 8"
+        },
+        {
+          "match": true,
+          "address": "0x0040002C",
+          "assembly": "bne x7, x18, 8",
+          "expected": "0x01239463",
+          "actual": "0x01239463",
+          "difference": null,
+          "regenerated_asm": "bne x7, x18, 8"
+        }
+      ],
+      "error_details": []
+    },
+    {
+      "success": true,
+      "seed": "71461637",
+      "total": 12,
+      "matches": 12,
+      "errors": 0,
+      "comparisons": [
+        {
+          "match": true,
+          "address": "0x00400000",
+          "assembly": "addi x8, x0, 256",
+          "expected": "0x10000413",
+          "actual": "0x10000413",
+          "difference": null,
+          "regenerated_asm": "addi x8, x0, 256"
+        },
+        {
+          "match": true,
+          "address": "0x00400004",
+          "assembly": "beq x5, x10, 4",
+          "expected": "0x00A28263",
+          "actual": "0x00A28263",
+          "difference": null,
+          "regenerated_asm": "beq x5, x10, 4"
+        },
+        {
+          "match": true,
+          "address": "0x00400008",
+          "assembly": "and x7, x10, x11",
+          "expected": "0x00B573B3",
+          "actual": "0x00B573B3",
+          "difference": null,
+          "regenerated_asm": "and x7, x10, x11"
+        },
+        {
+          "match": true,
+          "address": "0x0040000C",
+          "assembly": "jal x0, 12",
+          "expected": "0x00C0006F",
+          "actual": "0x00C0006F",
+          "difference": null,
+          "regenerated_asm": "jal x0, 12"
+        },
+        {
+          "match": true,
+          "address": "0x00400010",
+          "assembly": "addi x10, x0, 82",
+          "expected": "0x05200513",
+          "actual": "0x05200513",
+          "difference": null,
+          "regenerated_asm": "addi x10, x0, 82"
+        },
+        {
+          "match": true,
+          "address": "0x00400014",
+          "assembly": "and x18, x12, x28",
+          "expected": "0x01C67933",
+          "actual": "0x01C67933",
+          "difference": null,
+          "regenerated_asm": "and x18, x12, x28"
+        },
+        {
+          "match": true,
+          "address": "0x00400018",
+          "assembly": "lui x6, 38",
+          "expected": "0x00026337",
+          "actual": "0x00026337",
+          "difference": null,
+          "regenerated_asm": "lui x6, 0x26"
+        },
+        {
+          "match": true,
+          "address": "0x0040001C",
+          "assembly": "sw x10, -12(x8)",
+          "expected": "0xFEA42A23",
+          "actual": "0xFEA42A23",
+          "difference": null,
+          "regenerated_asm": "sw x10, -12(x8)"
+        },
+        {
+          "match": true,
+          "address": "0x00400020",
+          "assembly": "beq x5, x18, 8",
+          "expected": "0x01228463",
+          "actual": "0x01228463",
+          "difference": null,
+          "regenerated_asm": "beq x5, x18, 8"
+        },
+        {
+          "match": true,
+          "address": "0x00400024",
+          "assembly": "lw x10, -12(x8)",
+          "expected": "0xFF442503",
+          "actual": "0xFF442503",
+          "difference": null,
+          "regenerated_asm": "lw x10, x8, -12"
+        },
+        {
+          "match": true,
+          "address": "0x00400028",
+          "assembly": "lw x12, 4(x8)",
+          "expected": "0x00442603",
+          "actual": "0x00442603",
+          "difference": null,
+          "regenerated_asm": "lw x12, x8, 4"
+        },
+        {
+          "match": true,
+          "address": "0x0040002C",
+          "assembly": "sra x10, x5, x6",
+          "expected": "0x4062D533",
+          "actual": "0x4062D533",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        }
+      ],
+      "error_details": []
+    },
+    {
+      "success": true,
+      "seed": "60382616",
+      "total": 12,
+      "matches": 12,
+      "errors": 0,
+      "comparisons": [
+        {
+          "match": true,
+          "address": "0x00400000",
+          "assembly": "addi x8, x0, 256",
+          "expected": "0x10000413",
+          "actual": "0x10000413",
+          "difference": null,
+          "regenerated_asm": "addi x8, x0, 256"
+        },
+        {
+          "match": true,
+          "address": "0x00400004",
+          "assembly": "lui x6, 80",
+          "expected": "0x00050337",
+          "actual": "0x00050337",
+          "difference": null,
+          "regenerated_asm": "lui x6, 0x50"
+        },
+        {
+          "match": true,
+          "address": "0x00400008",
+          "assembly": "bne x28, x7, 12",
+          "expected": "0x007E1663",
+          "actual": "0x007E1663",
+          "difference": null,
+          "regenerated_asm": "bne x28, x7, 12"
+        },
+        {
+          "match": true,
+          "address": "0x0040000C",
+          "assembly": "slti x6, x18, -6",
+          "expected": "0xFFA92313",
+          "actual": "0xFFA92313",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        },
+        {
+          "match": true,
+          "address": "0x00400010",
+          "assembly": "slti x6, x7, 10",
+          "expected": "0x00A3A313",
+          "actual": "0x00A3A313",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        },
+        {
+          "match": true,
+          "address": "0x00400014",
+          "assembly": "addi x12, x0, 57",
+          "expected": "0x03900613",
+          "actual": "0x03900613",
+          "difference": null,
+          "regenerated_asm": "addi x12, x0, 57"
+        },
+        {
+          "match": true,
+          "address": "0x00400018",
+          "assembly": "xor x28, x28, x9",
+          "expected": "0x009E4E33",
+          "actual": "0x009E4E33",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        },
+        {
+          "match": true,
+          "address": "0x0040001C",
+          "assembly": "beq x28, x10, 8",
+          "expected": "0x00AE0463",
+          "actual": "0x00AE0463",
+          "difference": null,
+          "regenerated_asm": "beq x28, x10, 8"
+        },
+        {
+          "match": true,
+          "address": "0x00400020",
+          "assembly": "jal x0, 8",
+          "expected": "0x0080006F",
+          "actual": "0x0080006F",
+          "difference": null,
+          "regenerated_asm": "jal x0, 8"
+        },
+        {
+          "match": true,
+          "address": "0x00400024",
+          "assembly": "sw x12, -8(x8)",
+          "expected": "0xFEC42C23",
+          "actual": "0xFEC42C23",
+          "difference": null,
+          "regenerated_asm": "sw x12, -8(x8)"
+        },
+        {
+          "match": true,
+          "address": "0x00400028",
+          "assembly": "lw x12, -8(x8)",
+          "expected": "0xFF842603",
+          "actual": "0xFF842603",
+          "difference": null,
+          "regenerated_asm": "lw x12, x8, -8"
+        },
+        {
+          "match": true,
+          "address": "0x0040002C",
+          "assembly": "lw x28, 0(x8)",
+          "expected": "0x00042E03",
+          "actual": "0x00042E03",
+          "difference": null,
+          "regenerated_asm": "lw x28, x8, 0"
+        }
+      ],
+      "error_details": []
+    },
+    {
+      "success": true,
+      "seed": "63148707",
+      "total": 12,
+      "matches": 12,
+      "errors": 0,
+      "comparisons": [
+        {
+          "match": true,
+          "address": "0x00400000",
+          "assembly": "addi x8, x0, 256",
+          "expected": "0x10000413",
+          "actual": "0x10000413",
+          "difference": null,
+          "regenerated_asm": "addi x8, x0, 256"
+        },
+        {
+          "match": true,
+          "address": "0x00400004",
+          "assembly": "bne x28, x9, 8",
+          "expected": "0x009E1463",
+          "actual": "0x009E1463",
+          "difference": null,
+          "regenerated_asm": "bne x28, x9, 8"
+        },
+        {
+          "match": true,
+          "address": "0x00400008",
+          "assembly": "addi x9, x0, 42",
+          "expected": "0x02A00493",
+          "actual": "0x02A00493",
+          "difference": null,
+          "regenerated_asm": "addi x9, x0, 42"
+        },
+        {
+          "match": true,
+          "address": "0x0040000C",
+          "assembly": "ori x9, x12, -10",
+          "expected": "0xFF666493",
+          "actual": "0xFF666493",
+          "difference": null,
+          "regenerated_asm": "ori x9, x12, -10"
+        },
+        {
+          "match": true,
+          "address": "0x00400010",
+          "assembly": "sw x9, -12(x8)",
+          "expected": "0xFE942A23",
+          "actual": "0xFE942A23",
+          "difference": null,
+          "regenerated_asm": "sw x9, -12(x8)"
+        },
+        {
+          "match": true,
+          "address": "0x00400014",
+          "assembly": "lui x11, 33",
+          "expected": "0x000215B7",
+          "actual": "0x000215B7",
+          "difference": null,
+          "regenerated_asm": "lui x11, 0x21"
+        },
+        {
+          "match": true,
+          "address": "0x00400018",
+          "assembly": "lw x9, -12(x8)",
+          "expected": "0xFF442483",
+          "actual": "0xFF442483",
+          "difference": null,
+          "regenerated_asm": "lw x9, x8, -12"
+        },
+        {
+          "match": true,
+          "address": "0x0040001C",
+          "assembly": "xor x6, x5, x10",
+          "expected": "0x00A2C333",
+          "actual": "0x00A2C333",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        },
+        {
+          "match": true,
+          "address": "0x00400020",
+          "assembly": "addi x12, x10, -6",
+          "expected": "0xFFA50613",
+          "actual": "0xFFA50613",
+          "difference": null,
+          "regenerated_asm": "addi x12, x10, -6"
+        },
+        {
+          "match": true,
+          "address": "0x00400024",
+          "assembly": "lw x5, 12(x8)",
+          "expected": "0x00C42283",
+          "actual": "0x00C42283",
+          "difference": null,
+          "regenerated_asm": "lw x5, x8, 12"
+        },
+        {
+          "match": true,
+          "address": "0x00400028",
+          "assembly": "bne x9, x18, 12",
+          "expected": "0x01249663",
+          "actual": "0x01249663",
+          "difference": null,
+          "regenerated_asm": "bne x9, x18, 12"
+        },
+        {
+          "match": true,
+          "address": "0x0040002C",
+          "assembly": "jal x0, 8",
+          "expected": "0x0080006F",
+          "actual": "0x0080006F",
+          "difference": null,
+          "regenerated_asm": "jal x0, 8"
+        }
+      ],
+      "error_details": []
+    },
+    {
+      "success": true,
+      "seed": "14629180",
+      "total": 12,
+      "matches": 12,
+      "errors": 0,
+      "comparisons": [
+        {
+          "match": true,
+          "address": "0x00400000",
+          "assembly": "addi x8, x0, 256",
+          "expected": "0x10000413",
+          "actual": "0x10000413",
+          "difference": null,
+          "regenerated_asm": "addi x8, x0, 256"
+        },
+        {
+          "match": true,
+          "address": "0x00400004",
+          "assembly": "addi x11, x0, 15",
+          "expected": "0x00F00593",
+          "actual": "0x00F00593",
+          "difference": null,
+          "regenerated_asm": "addi x11, x0, 15"
+        },
+        {
+          "match": true,
+          "address": "0x00400008",
+          "assembly": "sw x11, -16(x8)",
+          "expected": "0xFEB42823",
+          "actual": "0xFEB42823",
+          "difference": null,
+          "regenerated_asm": "sw x11, -16(x8)"
+        },
+        {
+          "match": true,
+          "address": "0x0040000C",
+          "assembly": "beq x28, x9, 12",
+          "expected": "0x009E0663",
+          "actual": "0x009E0663",
+          "difference": null,
+          "regenerated_asm": "beq x28, x9, 12"
+        },
+        {
+          "match": true,
+          "address": "0x00400010",
+          "assembly": "lw x11, -16(x8)",
+          "expected": "0xFF042583",
+          "actual": "0xFF042583",
+          "difference": null,
+          "regenerated_asm": "lw x11, x8, -16"
+        },
+        {
+          "match": true,
+          "address": "0x00400014",
+          "assembly": "slt x12, x10, x9",
+          "expected": "0x00952633",
+          "actual": "0x00952633",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        },
+        {
+          "match": true,
+          "address": "0x00400018",
+          "assembly": "or x28, x5, x9",
+          "expected": "0x0092EE33",
+          "actual": "0x0092EE33",
+          "difference": null,
+          "regenerated_asm": "or x28, x5, x9"
+        },
+        {
+          "match": true,
+          "address": "0x0040001C",
+          "assembly": "sll x18, x5, x12",
+          "expected": "0x00C29933",
+          "actual": "0x00C29933",
+          "difference": null,
+          "regenerated_asm": "sll x18, x5, x12"
+        },
+        {
+          "match": true,
+          "address": "0x00400020",
+          "assembly": "lw x12, 0(x8)",
+          "expected": "0x00042603",
+          "actual": "0x00042603",
+          "difference": null,
+          "regenerated_asm": "lw x12, x8, 0"
+        },
+        {
+          "match": true,
+          "address": "0x00400024",
+          "assembly": "lui x18, 84",
+          "expected": "0x00054937",
+          "actual": "0x00054937",
+          "difference": null,
+          "regenerated_asm": "lui x18, 0x54"
+        },
+        {
+          "match": true,
+          "address": "0x00400028",
+          "assembly": "beq x18, x9, 12",
+          "expected": "0x00990663",
+          "actual": "0x00990663",
+          "difference": null,
+          "regenerated_asm": "beq x18, x9, 12"
+        },
+        {
+          "match": true,
+          "address": "0x0040002C",
+          "assembly": "jal x0, 12",
+          "expected": "0x00C0006F",
+          "actual": "0x00C0006F",
+          "difference": null,
+          "regenerated_asm": "jal x0, 12"
+        }
+      ],
+      "error_details": []
+    },
+    {
+      "success": true,
+      "seed": "23817938",
+      "total": 12,
+      "matches": 12,
+      "errors": 0,
+      "comparisons": [
+        {
+          "match": true,
+          "address": "0x00400000",
+          "assembly": "addi x8, x0, 256",
+          "expected": "0x10000413",
+          "actual": "0x10000413",
+          "difference": null,
+          "regenerated_asm": "addi x8, x0, 256"
+        },
+        {
+          "match": true,
+          "address": "0x00400004",
+          "assembly": "addi x6, x5, 0",
+          "expected": "0x00028313",
+          "actual": "0x00028313",
+          "difference": null,
+          "regenerated_asm": "addi x6, x5, 0"
+        },
+        {
+          "match": true,
+          "address": "0x00400008",
+          "assembly": "lui x18, 92",
+          "expected": "0x0005C937",
+          "actual": "0x0005C937",
+          "difference": null,
+          "regenerated_asm": "lui x18, 0x5c"
+        },
+        {
+          "match": true,
+          "address": "0x0040000C",
+          "assembly": "or x28, x6, x18",
+          "expected": "0x01236E33",
+          "actual": "0x01236E33",
+          "difference": null,
+          "regenerated_asm": "or x28, x6, x18"
+        },
+        {
+          "match": true,
+          "address": "0x00400010",
+          "assembly": "addi x11, x0, 79",
+          "expected": "0x04F00593",
+          "actual": "0x04F00593",
+          "difference": null,
+          "regenerated_asm": "addi x11, x0, 79"
+        },
+        {
+          "match": true,
+          "address": "0x00400014",
+          "assembly": "jal x0, 8",
+          "expected": "0x0080006F",
+          "actual": "0x0080006F",
+          "difference": null,
+          "regenerated_asm": "jal x0, 8"
+        },
+        {
+          "match": true,
+          "address": "0x00400018",
+          "assembly": "sw x11, -12(x8)",
+          "expected": "0xFEB42A23",
+          "actual": "0xFEB42A23",
+          "difference": null,
+          "regenerated_asm": "sw x11, -12(x8)"
+        },
+        {
+          "match": true,
+          "address": "0x0040001C",
+          "assembly": "bne x10, x7, 12",
+          "expected": "0x00751663",
+          "actual": "0x00751663",
+          "difference": null,
+          "regenerated_asm": "bne x10, x7, 12"
+        },
+        {
+          "match": true,
+          "address": "0x00400020",
+          "assembly": "lw x11, -12(x8)",
+          "expected": "0xFF442583",
+          "actual": "0xFF442583",
+          "difference": null,
+          "regenerated_asm": "lw x11, x8, -12"
+        },
+        {
+          "match": true,
+          "address": "0x00400024",
+          "assembly": "sra x6, x7, x9",
+          "expected": "0x4093D333",
+          "actual": "0x4093D333",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        },
+        {
+          "match": true,
+          "address": "0x00400028",
+          "assembly": "lw x5, 8(x8)",
+          "expected": "0x00842283",
+          "actual": "0x00842283",
+          "difference": null,
+          "regenerated_asm": "lw x5, x8, 8"
+        },
+        {
+          "match": true,
+          "address": "0x0040002C",
+          "assembly": "bne x28, x9, 8",
+          "expected": "0x009E1463",
+          "actual": "0x009E1463",
+          "difference": null,
+          "regenerated_asm": "bne x28, x9, 8"
+        }
+      ],
+      "error_details": []
+    },
+    {
+      "success": true,
+      "seed": "37658404",
+      "total": 12,
+      "matches": 12,
+      "errors": 0,
+      "comparisons": [
+        {
+          "match": true,
+          "address": "0x00400000",
+          "assembly": "addi x8, x0, 256",
+          "expected": "0x10000413",
+          "actual": "0x10000413",
+          "difference": null,
+          "regenerated_asm": "addi x8, x0, 256"
+        },
+        {
+          "match": true,
+          "address": "0x00400004",
+          "assembly": "addi x18, x0, 92",
+          "expected": "0x05C00913",
+          "actual": "0x05C00913",
+          "difference": null,
+          "regenerated_asm": "addi x18, x0, 92"
+        },
+        {
+          "match": true,
+          "address": "0x00400008",
+          "assembly": "xor x10, x12, x7",
+          "expected": "0x00764533",
+          "actual": "0x00764533",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        },
+        {
+          "match": true,
+          "address": "0x0040000C",
+          "assembly": "sw x18, -4(x8)",
+          "expected": "0xFF242E23",
+          "actual": "0xFF242E23",
+          "difference": null,
+          "regenerated_asm": "sw x18, -4(x8)"
+        },
+        {
+          "match": true,
+          "address": "0x00400010",
+          "assembly": "add x10, x5, x5",
+          "expected": "0x00528533",
+          "actual": "0x00528533",
+          "difference": null,
+          "regenerated_asm": "add x10, x5, x5"
+        },
+        {
+          "match": true,
+          "address": "0x00400014",
+          "assembly": "lw x18, -4(x8)",
+          "expected": "0xFFC42903",
+          "actual": "0xFFC42903",
+          "difference": null,
+          "regenerated_asm": "lw x18, x8, -4"
+        },
+        {
+          "match": true,
+          "address": "0x00400018",
+          "assembly": "lui x7, 95",
+          "expected": "0x0005F3B7",
+          "actual": "0x0005F3B7",
+          "difference": null,
+          "regenerated_asm": "lui x7, 0x5f"
+        },
+        {
+          "match": true,
+          "address": "0x0040001C",
+          "assembly": "bne x6, x9, 12",
+          "expected": "0x00931663",
+          "actual": "0x00931663",
+          "difference": null,
+          "regenerated_asm": "bne x6, x9, 12"
+        },
+        {
+          "match": true,
+          "address": "0x00400020",
+          "assembly": "sub x11, x28, x18",
+          "expected": "0x412E05B3",
+          "actual": "0x412E05B3",
+          "difference": null,
+          "regenerated_asm": "sub x11, x28, x18"
+        },
+        {
+          "match": true,
+          "address": "0x00400024",
+          "assembly": "beq x7, x6, 4",
+          "expected": "0x00638263",
+          "actual": "0x00638263",
+          "difference": null,
+          "regenerated_asm": "beq x7, x6, 4"
+        },
+        {
+          "match": true,
+          "address": "0x00400028",
+          "assembly": "lw x7, 0(x8)",
+          "expected": "0x00042383",
+          "actual": "0x00042383",
+          "difference": null,
+          "regenerated_asm": "lw x7, x8, 0"
+        },
+        {
+          "match": true,
+          "address": "0x0040002C",
+          "assembly": "jal x0, 12",
+          "expected": "0x00C0006F",
+          "actual": "0x00C0006F",
+          "difference": null,
+          "regenerated_asm": "jal x0, 12"
+        }
+      ],
+      "error_details": []
+    },
+    {
+      "success": true,
+      "seed": "72622997",
+      "total": 12,
+      "matches": 12,
+      "errors": 0,
+      "comparisons": [
+        {
+          "match": true,
+          "address": "0x00400000",
+          "assembly": "addi x8, x0, 256",
+          "expected": "0x10000413",
+          "actual": "0x10000413",
+          "difference": null,
+          "regenerated_asm": "addi x8, x0, 256"
+        },
+        {
+          "match": true,
+          "address": "0x00400004",
+          "assembly": "bne x9, x7, 12",
+          "expected": "0x00749663",
+          "actual": "0x00749663",
+          "difference": null,
+          "regenerated_asm": "bne x9, x7, 12"
+        },
+        {
+          "match": true,
+          "address": "0x00400008",
+          "assembly": "slt x6, x10, x6",
+          "expected": "0x00652333",
+          "actual": "0x00652333",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        },
+        {
+          "match": true,
+          "address": "0x0040000C",
+          "assembly": "beq x11, x7, 8",
+          "expected": "0x00758463",
+          "actual": "0x00758463",
+          "difference": null,
+          "regenerated_asm": "beq x11, x7, 8"
+        },
+        {
+          "match": true,
+          "address": "0x00400010",
+          "assembly": "addi x9, x0, 28",
+          "expected": "0x01C00493",
+          "actual": "0x01C00493",
+          "difference": null,
+          "regenerated_asm": "addi x9, x0, 28"
+        },
+        {
+          "match": true,
+          "address": "0x00400014",
+          "assembly": "sw x9, -12(x8)",
+          "expected": "0xFE942A23",
+          "actual": "0xFE942A23",
+          "difference": null,
+          "regenerated_asm": "sw x9, -12(x8)"
+        },
+        {
+          "match": true,
+          "address": "0x00400018",
+          "assembly": "lw x9, -12(x8)",
+          "expected": "0xFF442483",
+          "actual": "0xFF442483",
+          "difference": null,
+          "regenerated_asm": "lw x9, x8, -12"
+        },
+        {
+          "match": true,
+          "address": "0x0040001C",
+          "assembly": "lui x7, 82",
+          "expected": "0x000523B7",
+          "actual": "0x000523B7",
+          "difference": null,
+          "regenerated_asm": "lui x7, 0x52"
+        },
+        {
+          "match": true,
+          "address": "0x00400020",
+          "assembly": "jal x0, 8",
+          "expected": "0x0080006F",
+          "actual": "0x0080006F",
+          "difference": null,
+          "regenerated_asm": "jal x0, 8"
+        },
+        {
+          "match": true,
+          "address": "0x00400024",
+          "assembly": "add x28, x28, x12",
+          "expected": "0x00CE0E33",
+          "actual": "0x00CE0E33",
+          "difference": null,
+          "regenerated_asm": "add x28, x28, x12"
+        },
+        {
+          "match": true,
+          "address": "0x00400028",
+          "assembly": "and x5, x7, x7",
+          "expected": "0x0073F2B3",
+          "actual": "0x0073F2B3",
+          "difference": null,
+          "regenerated_asm": "and x5, x7, x7"
+        },
+        {
+          "match": true,
+          "address": "0x0040002C",
+          "assembly": "lw x10, 4(x8)",
+          "expected": "0x00442503",
+          "actual": "0x00442503",
+          "difference": null,
+          "regenerated_asm": "lw x10, x8, 4"
+        }
+      ],
+      "error_details": []
+    },
+    {
+      "success": true,
+      "seed": "37141827",
+      "total": 12,
+      "matches": 12,
+      "errors": 0,
+      "comparisons": [
+        {
+          "match": true,
+          "address": "0x00400000",
+          "assembly": "addi x8, x0, 256",
+          "expected": "0x10000413",
+          "actual": "0x10000413",
+          "difference": null,
+          "regenerated_asm": "addi x8, x0, 256"
+        },
+        {
+          "match": true,
+          "address": "0x00400004",
+          "assembly": "beq x28, x7, 4",
+          "expected": "0x007E0263",
+          "actual": "0x007E0263",
+          "difference": null,
+          "regenerated_asm": "beq x28, x7, 4"
+        },
+        {
+          "match": true,
+          "address": "0x00400008",
+          "assembly": "and x5, x6, x6",
+          "expected": "0x006372B3",
+          "actual": "0x006372B3",
+          "difference": null,
+          "regenerated_asm": "and x5, x6, x6"
+        },
+        {
+          "match": true,
+          "address": "0x0040000C",
+          "assembly": "addi x10, x0, 69",
+          "expected": "0x04500513",
+          "actual": "0x04500513",
+          "difference": null,
+          "regenerated_asm": "addi x10, x0, 69"
+        },
+        {
+          "match": true,
+          "address": "0x00400010",
+          "assembly": "jal x0, 8",
+          "expected": "0x0080006F",
+          "actual": "0x0080006F",
+          "difference": null,
+          "regenerated_asm": "jal x0, 8"
+        },
+        {
+          "match": true,
+          "address": "0x00400014",
+          "assembly": "lui x11, 27",
+          "expected": "0x0001B5B7",
+          "actual": "0x0001B5B7",
+          "difference": null,
+          "regenerated_asm": "lui x11, 0x1b"
+        },
+        {
+          "match": true,
+          "address": "0x00400018",
+          "assembly": "slt x10, x5, x28",
+          "expected": "0x01C2A533",
+          "actual": "0x01C2A533",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        },
+        {
+          "match": true,
+          "address": "0x0040001C",
+          "assembly": "sw x10, -4(x8)",
+          "expected": "0xFEA42E23",
+          "actual": "0xFEA42E23",
+          "difference": null,
+          "regenerated_asm": "sw x10, -4(x8)"
+        },
+        {
+          "match": true,
+          "address": "0x00400020",
+          "assembly": "lw x10, -4(x8)",
+          "expected": "0xFFC42503",
+          "actual": "0xFFC42503",
+          "difference": null,
+          "regenerated_asm": "lw x10, x8, -4"
+        },
+        {
+          "match": true,
+          "address": "0x00400024",
+          "assembly": "beq x12, x10, 4",
+          "expected": "0x00A60263",
+          "actual": "0x00A60263",
+          "difference": null,
+          "regenerated_asm": "beq x12, x10, 4"
+        },
+        {
+          "match": true,
+          "address": "0x00400028",
+          "assembly": "lw x5, 12(x8)",
+          "expected": "0x00C42283",
+          "actual": "0x00C42283",
+          "difference": null,
+          "regenerated_asm": "lw x5, x8, 12"
+        },
+        {
+          "match": true,
+          "address": "0x0040002C",
+          "assembly": "sub x10, x11, x9",
+          "expected": "0x40958533",
+          "actual": "0x40958533",
+          "difference": null,
+          "regenerated_asm": "sub x10, x11, x9"
+        }
+      ],
+      "error_details": []
+    },
+    {
+      "success": true,
+      "seed": "13480964",
+      "total": 12,
+      "matches": 12,
+      "errors": 0,
+      "comparisons": [
+        {
+          "match": true,
+          "address": "0x00400000",
+          "assembly": "addi x8, x0, 256",
+          "expected": "0x10000413",
+          "actual": "0x10000413",
+          "difference": null,
+          "regenerated_asm": "addi x8, x0, 256"
+        },
+        {
+          "match": true,
+          "address": "0x00400004",
+          "assembly": "addi x28, x0, 41",
+          "expected": "0x02900E13",
+          "actual": "0x02900E13",
+          "difference": null,
+          "regenerated_asm": "addi x28, x0, 41"
+        },
+        {
+          "match": true,
+          "address": "0x00400008",
+          "assembly": "or x5, x12, x12",
+          "expected": "0x00C662B3",
+          "actual": "0x00C662B3",
+          "difference": null,
+          "regenerated_asm": "or x5, x12, x12"
+        },
+        {
+          "match": true,
+          "address": "0x0040000C",
+          "assembly": "bne x11, x5, 4",
+          "expected": "0x00559263",
+          "actual": "0x00559263",
+          "difference": null,
+          "regenerated_asm": "bne x11, x5, 4"
+        },
+        {
+          "match": true,
+          "address": "0x00400010",
+          "assembly": "lui x7, 86",
+          "expected": "0x000563B7",
+          "actual": "0x000563B7",
+          "difference": null,
+          "regenerated_asm": "lui x7, 0x56"
+        },
+        {
+          "match": true,
+          "address": "0x00400014",
+          "assembly": "jal x0, 8",
+          "expected": "0x0080006F",
+          "actual": "0x0080006F",
+          "difference": null,
+          "regenerated_asm": "jal x0, 8"
+        },
+        {
+          "match": true,
+          "address": "0x00400018",
+          "assembly": "sw x28, -12(x8)",
+          "expected": "0xFFC42A23",
+          "actual": "0xFFC42A23",
+          "difference": null,
+          "regenerated_asm": "sw x28, -12(x8)"
+        },
+        {
+          "match": true,
+          "address": "0x0040001C",
+          "assembly": "lw x28, -12(x8)",
+          "expected": "0xFF442E03",
+          "actual": "0xFF442E03",
+          "difference": null,
+          "regenerated_asm": "lw x28, x8, -12"
+        },
+        {
+          "match": true,
+          "address": "0x00400020",
+          "assembly": "beq x12, x6, 12",
+          "expected": "0x00660663",
+          "actual": "0x00660663",
+          "difference": null,
+          "regenerated_asm": "beq x12, x6, 12"
+        },
+        {
+          "match": true,
+          "address": "0x00400024",
+          "assembly": "sra x9, x9, x10",
+          "expected": "0x40A4D4B3",
+          "actual": "0x40A4D4B3",
+          "difference": null,
+          "regenerated_asm": "not implemented"
+        },
+        {
+          "match": true,
+          "address": "0x00400028",
+          "assembly": "lw x9, 0(x8)",
+          "expected": "0x00042483",
+          "actual": "0x00042483",
+          "difference": null,
+          "regenerated_asm": "lw x9, x8, 0"
+        },
+        {
+          "match": true,
+          "address": "0x0040002C",
+          "assembly": "addi x28, x6, 4",
+          "expected": "0x00430E13",
+          "actual": "0x00430E13",
+          "difference": null,
+          "regenerated_asm": "addi x28, x6, 4"
+        }
+      ],
+      "error_details": []
+    }
+  ]
+}

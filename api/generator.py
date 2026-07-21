@@ -60,7 +60,8 @@ def generate_test_case(fingerprint_hex: str) -> Tuple[str, Dict[str, Any], int]:
 
     val1 = gen.get_int(1, 15)
     val2 = gen.get_int(1, 15)
-    mem_addr = gen.get_int(0, 15) * 4
+    shift = gen.get_int(-1, 3)*4
+    mem_addr = gen.get_int(1, 15) * 4
     initial_pc = gen.choice([0x100, 0x200, 0x400, 0x800])
     
     # Elegimos sobre qué registro vamos a preguntar y lo añadimos a la secuencia.
@@ -82,10 +83,10 @@ addi x{reg_val1}, zero, {val1}
 addi x{reg_val2}, zero, {val2}
 add x{reg_sum}, x{reg_val1}, x{reg_val2}
 addi x{reg_addr}, zero, {mem_addr}
-sw x{reg_sum}, 0(x{reg_addr})
-lw x{reg_load}, 0(x{reg_addr})
-end:
-jal zero, end
+sw x{reg_sum}, {shift}(x{reg_addr})
+lw x{reg_load}, {shift}(x{reg_addr})
+fin:
+jal zero, fin
 """
     
     code_info = {
@@ -94,7 +95,8 @@ jal zero, end
         'reg_to_ask': reg_to_ask_idx,
         'bit_start': bit_start,
         'bit_end': bit_end,
-        'signal_to_ask': signal_to_ask
+        'signal_to_ask': signal_to_ask,
+        'shift': shift
     }
     return assembly_code, code_info, initial_pc
 

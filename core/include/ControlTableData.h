@@ -41,20 +41,24 @@ namespace ControlWord {
 
 // Fields: instr, PCsrc, BRwr, ALUsrc, ALUctr, MemWr, ResSrc, ImmSrc, mask, value, type, cycles, control_word
 static const InstructionInfo control_table_data[] = {
-    {"add", static_cast<uint8_t>(0), true, static_cast<uint8_t>(1), static_cast<uint8_t>(0), false, static_cast<uint8_t>(1), 0xFF, 0xFE00007F, 0x33, 'R', 4, 0x0F18},
-    {"sub", static_cast<uint8_t>(0), true, static_cast<uint8_t>(1), static_cast<uint8_t>(1), false, static_cast<uint8_t>(1), 0xFF, 0xFE00007F, 0x40000033, 'R', 4, 0x2F18},
-    {"and", static_cast<uint8_t>(0), true, static_cast<uint8_t>(1), static_cast<uint8_t>(2), false, static_cast<uint8_t>(1), 0xFF, 0xFE00007F, 0x7033, 'R', 4, 0x4F18},
-    {"or", static_cast<uint8_t>(0), true, static_cast<uint8_t>(1), static_cast<uint8_t>(3), false, static_cast<uint8_t>(1), 0xFF, 0xFE00007F, 0x6033, 'R', 4, 0x6F18},
+    {"add", static_cast<uint8_t>(0), true, static_cast<uint8_t>(1), static_cast<uint8_t>(0), false, static_cast<uint8_t>(1), 0xFF, 0xFE00707F, 0x33, 'R', 4, 0x0F18},
+    {"sub", static_cast<uint8_t>(0), true, static_cast<uint8_t>(1), static_cast<uint8_t>(1), false, static_cast<uint8_t>(1), 0xFF, 0xFE00707F, 0x40000033, 'R', 4, 0x2F18},
+    {"and", static_cast<uint8_t>(0), true, static_cast<uint8_t>(1), static_cast<uint8_t>(2), false, static_cast<uint8_t>(1), 0xFF, 0xFE00707F, 0x7033, 'R', 4, 0x4F18},
+    {"or", static_cast<uint8_t>(0), true, static_cast<uint8_t>(1), static_cast<uint8_t>(3), false, static_cast<uint8_t>(1), 0xFF, 0xFE00707F, 0x6033, 'R', 4, 0x6F18},
     {"addi", static_cast<uint8_t>(0), true, static_cast<uint8_t>(0), static_cast<uint8_t>(0), false, static_cast<uint8_t>(1), static_cast<uint8_t>(0), 0x707F, 0x13, 'I', 4, 0x0808},
     {"lw", static_cast<uint8_t>(0), true, static_cast<uint8_t>(0), static_cast<uint8_t>(0), false, static_cast<uint8_t>(0), static_cast<uint8_t>(0), 0x707F, 0x2003, 'I', 5, 0x0008},
     {"sw", static_cast<uint8_t>(0), false, static_cast<uint8_t>(0), static_cast<uint8_t>(0), true, 0xFF, static_cast<uint8_t>(1), 0x707F, 0x2023, 'S', 4, 0x1904},
     {"beq", static_cast<uint8_t>(1), false, static_cast<uint8_t>(1), static_cast<uint8_t>(1), false, 0xFF, static_cast<uint8_t>(2), 0x707F, 0x63, 'B', 3, 0x3A50},
     {"bne", static_cast<uint8_t>(1), false, static_cast<uint8_t>(1), static_cast<uint8_t>(1), false, 0xFF, static_cast<uint8_t>(2), 0x707F, 0x1063, 'B', 3, 0x3A50},
     {"jal", static_cast<uint8_t>(1), true, 0xFF, 0xFF, false, static_cast<uint8_t>(2), static_cast<uint8_t>(3), 0x7F, 0x6F, 'J', 4, 0xF358},
-    {"sll", static_cast<uint8_t>(0), true, static_cast<uint8_t>(1), static_cast<uint8_t>(6), false, static_cast<uint8_t>(1), 0xFF, 0xFE00007F, 0x1033, 'R', 4, 0xCF18},
+    {"sll", static_cast<uint8_t>(0), true, static_cast<uint8_t>(1), static_cast<uint8_t>(6), false, static_cast<uint8_t>(1), 0xFF, 0xFE00707F, 0x1033, 'R', 4, 0xCF18},
     {"ori", static_cast<uint8_t>(0), true, static_cast<uint8_t>(0), static_cast<uint8_t>(3), false, static_cast<uint8_t>(1), static_cast<uint8_t>(0), 0x707F, 0x6013, 'I', 4, 0x6808},
     {"lui", static_cast<uint8_t>(0), true, static_cast<uint8_t>(0), static_cast<uint8_t>(0), false, static_cast<uint8_t>(1), static_cast<uint8_t>(4), 0x7F, 0x37, 'U', 4, 0x0C08},
     {"jalr", static_cast<uint8_t>(2), true, static_cast<uint8_t>(0), static_cast<uint8_t>(0), false, static_cast<uint8_t>(2), static_cast<uint8_t>(0), 0x707F, 0x67, 'I', 4, 0x1088},
+    {"xor", 0xFF, true, 0xFF, 0xFF, false, 0xFF, 0xFF, 0xFE00707F, 0x4033, 'R', 4, 0xFFD8},
+    {"slt", 0xFF, true, 0xFF, 0xFF, false, 0xFF, 0xFF, 0xFE00707F, 0x2033, 'R', 4, 0xFFD8},
+    {"sra", 0xFF, true, 0xFF, 0xFF, false, 0xFF, 0xFF, 0xFE00707F, 0x40005033, 'R', 4, 0xFFD8},
+    {"slti", 0xFF, true, 0xFF, 0xFF, false, 0xFF, 0xFF, 0x707F, 0x2013, 'I', 4, 0xFFD8},
 };
 
 } // namespace riscv_sim

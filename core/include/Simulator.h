@@ -60,11 +60,19 @@ public:
     // Configura las opciones de gestión de riesgos.
     void set_hazard_options(bool stalls, bool flushes, bool forwarding);
 
+    // Configura los retardos de propagación de los componentes.
+    void set_delays(uint32_t pc, uint32_t z_and, uint32_t adders,
+                    uint32_t muxes, uint32_t alu, uint32_t control,
+                    uint32_t memory, uint32_t regs, uint32_t reg_wr,
+                    uint32_t imm_ext);
+
     // Retrocede un ciclo en la simulación.
     void step_back();
 
     // Ejecuta la simulación hasta que se cumpla una condición (breakpoint, bucle, etc.).
     int stepsUntil(const std::vector<uint32_t>& breakpoints);
+
+    int stepsUntilN(int n);
 
     void reset(PipelineModel model = PipelineModel::SingleCycle, uint32_t _initial_pc=0);
     
@@ -73,7 +81,8 @@ public:
     uint32_t get_status_register() const;
     DatapathState get_datapath_state() const;
     std::string get_instruction_string() const;
-    
+    const char* get_history_as_json();
+ 
     const RegisterFile& get_registers() const;
 
     // Devuelve el contenido de la memoria de datos (para modo didáctico).
@@ -83,6 +92,7 @@ private:
     uint32_t initial_pc; // Program Counter
     uint32_t pc; // Program Counter
     uint32_t pc_delay=DELAY_PC; 
+    uint32_t delay_z_and=DELAY_Z_AND;
     uint32_t criticalTime=0;
     uint32_t status_reg;
     DatapathState datapath;   // Estado actual del datapath (todas las señales con valor + ready_at)

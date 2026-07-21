@@ -1,0 +1,23 @@
+  {
+    "animales": [
+    "alpaca", "almeja", "avispa", "besugo", "buitre", "castor", "ciervo", "cigala", 
+    "conejo", "coyote", "cuervo", "delfin", "dragon", "varano", "faisan", "jaguar", 
+    "gacela", "grillo", "halcon", "iguana", "jabali", "jirafa", "lebrel", "liebre",
+    "macaco", "venado", "medusa", "milano", "nutria", "paloma", "perdiz", "zorzal",
+    "babosa", "chirla", "dorada", "beluga", "bonito", "caiman", "carabo", "caribu",
+    "chacal", "lubina", "denton", "fletan", "grulla", "gusano", "humano", "urraca",
+    "jineta", "manati", "mantis", "mofeta", "navaja", "martin", "vibora", "pecari",
+    "pinzon", "pulgon", "rebeco", "remora", "robalo", "salmon", "trucha", "tipula"
+],
+"plantas": [
+    "abedul", "acacia", "azalea", "cactus", "cerezo", "cipres", "clavel", "fresno", 
+    "hiedra", "mimosa", "romero", "encina", "espiga", "ginkgo", "hinojo", "jazmin", 
+    "laurel", "ortiga", "papayo", "retama", "sesamo", "trebol", "enebro", "baobab",
+    "caucho", "cebada", "arnica", "canela", "guindo", "frijol", "adelfa", "alubia",
+    "sandia", "rabano", "quinoa", "puerro", "pepino", "tomate", "sabina", "batata",
+    "melisa", "lupulo", "pomelo", "bonsai", "alheli", "hierba", "ananas", "patata",
+    "salvia", "palodu", "mezcal", "azahar", "morera", "cicuta", "espino", "boleto",
+    "acelga", "comino", "cayena", "wasabi", "peonia", "ricino", "banana", "croton"
+]
+}
+  

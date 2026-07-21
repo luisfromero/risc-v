@@ -201,11 +201,32 @@ core_lib.Simulator_step_back.restype = ctypes.c_char_p
 core_lib.Simulator_steps_until.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32), ctypes.c_size_t]
 core_lib.Simulator_steps_until.restype = ctypes.c_char_p
 
+core_lib.Simulator_steps_until_n.argtypes = [ctypes.c_void_p, ctypes.c_int]
+core_lib.Simulator_steps_until_n.restype = ctypes.c_char_p
+
+has_steps_until_n_ex = hasattr(core_lib, 'Simulator_steps_until_n_ex')
+if has_steps_until_n_ex:
+    core_lib.Simulator_steps_until_n_ex.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_bool]
+    core_lib.Simulator_steps_until_n_ex.restype = ctypes.c_char_p
+
+has_steps_until_ex = hasattr(core_lib, 'Simulator_steps_until_ex')
+if has_steps_until_ex:
+    core_lib.Simulator_steps_until_ex.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32), ctypes.c_size_t, ctypes.c_bool]
+    core_lib.Simulator_steps_until_ex.restype = ctypes.c_char_p
+
 core_lib.Simulator_reset_with_model.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_uint]
 core_lib.Simulator_reset_with_model.restype = ctypes.c_char_p
 
 core_lib.Simulator_set_hazard_options.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_bool, ctypes.c_bool]
 core_lib.Simulator_set_hazard_options.restype = None
+
+core_lib.Simulator_set_delays.argtypes = [
+    ctypes.c_void_p,
+    ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32,
+    ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32,
+    ctypes.c_uint32, ctypes.c_uint32,
+]
+core_lib.Simulator_set_delays.restype = None
 
 core_lib.Simulator_get_pc.argtypes = [ctypes.c_void_p]
 core_lib.Simulator_get_pc.restype = ctypes.c_uint32
@@ -277,16 +298,26 @@ class Simulator:
         print("Llamando al step back de la dll...")
         return core_lib.Simulator_step_back(self.obj).decode('utf-8')
 
-    def steps_until(self, breakpoints: List[int]):
+    def steps_until(self, breakpoints: List[int], withHistory: bool = False):
         num_breakpoints = len(breakpoints)
-        print(f"Llamando a steps_until de la dll con {num_breakpoints} breakpoints...")
+        print(f"Llamando a steps_until de la dll con {num_breakpoints} breakpoints (withHistory={withHistory})...")
 
         if num_breakpoints == 0:
             # Si no hay breakpoints, llamamos a la función con un puntero nulo y tamaño 0.
+            if withHistory and has_steps_until_ex:
+                return core_lib.Simulator_steps_until_ex(self.obj, None, 0, True).decode('utf-8')
             return core_lib.Simulator_steps_until(self.obj, None, 0).decode('utf-8')
 
         breakpoints_array = (ctypes.c_uint32 * num_breakpoints)(*breakpoints)
+        if withHistory and has_steps_until_ex:
+            return core_lib.Simulator_steps_until_ex(self.obj, breakpoints_array, num_breakpoints, True).decode('utf-8')
         return core_lib.Simulator_steps_until(self.obj, breakpoints_array, num_breakpoints).decode('utf-8')
+
+    def steps_until_n(self, n, withHistory: bool = False):
+        print(f"Llamando a steps_until_n de la dll con {n} pasos (withHistory={withHistory})...")
+        if withHistory:
+            return core_lib.Simulator_steps_until_n_ex(self.obj, n, True).decode('utf-8')
+        return core_lib.Simulator_steps_until_n(self.obj, n).decode('utf-8')
 
 
     def reset_with_model(self, model: int, initial_pc: int = 0):
@@ -354,6 +385,14 @@ class Simulator:
         if not self.obj:
             return
         core_lib.Simulator_set_hazard_options(self.obj, stalls, flushes, forwarding)
+
+    def set_delays(self, pc: int, z_and: int, adders: int, muxes: int, alu: int,
+                   control: int, memory: int, regs: int, reg_wr: int, imm_ext: int):
+        """Configura los retardos de propagación de los componentes."""
+        if not self.obj:
+            return
+        core_lib.Simulator_set_delays(self.obj, pc, z_and, adders, muxes, alu,
+                                      control, memory, regs, reg_wr, imm_ext)
 
 # --- Paso 5: Crear la aplicación FastAPI ---
 
@@ -460,11 +499,13 @@ class InstructionMemoryItem(BaseModel):
     instruction: str
 
 # --- Constantes ---
-ABI_NAMES = [
-    "zero", "ra", "sp", "gp", "tp", "t0", "t1", "t2", "s0", "s1", "a0",
-    "a1", "a2", "a3", "a4", "a5", "a6", "a7", "s2", "s3", "s4", "s5",
-    "s6", "s7", "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
-]
+from generator import ABI_NAMES  # Usar la definición centralizada
+from qa3_generator import QA3Generator
+# ABI_NAMES = [
+#     "zero", "ra", "sp", "gp", "tp", "t0", "t1", "t2", "s0", "s1", "a0",
+#     "a1", "a2", "a3", "a4", "a5", "a6", "a7", "s2", "s3", "s4", "s5",
+#     "s6", "s7", "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
+# ]
 
 # --- Funciones de ayuda para la API ---
 
@@ -683,6 +724,37 @@ def execute_step_back(session_id: str = Query(..., description="ID de la sesión
         model_name = sim_instance["model_name"]
         return _get_full_state_data(sim, model_name)    
 
+class DelaysConfig(BaseModel):
+    pc: int = Field(default=1, ge=0, description="Retardo del PC (ps)")
+    z_and: int = Field(default=1, ge=0, description="Retardo de la puerta Z/AND (ps)")
+    adders: int = Field(default=10, ge=0, description="Retardo de los sumadores (ps)")
+    muxes: int = Field(default=5, ge=0, description="Retardo de los multiplexores (ps)")
+    alu: int = Field(default=20, ge=0, description="Retardo de la ALU (ps)")
+    control: int = Field(default=5, ge=0, description="Retardo de la unidad de control (ps)")
+    memory: int = Field(default=50, ge=0, description="Retardo de la memoria (ps)")
+    regs: int = Field(default=20, ge=0, description="Retardo de lectura del banco de registros (ps)")
+    reg_wr: int = Field(default=5, ge=0, description="Retardo de escritura del banco de registros (ps)")
+    imm_ext: int = Field(default=10, ge=0, description="Retardo del extensor de signo (ps)")
+
+@app.post("/set-delays", summary="Configurar los retardos de propagación del datapath")
+def set_delays(
+    session_id: str = Query(..., description="ID de la sesión"),
+    config: DelaysConfig = Body(...)
+):
+    """
+    Configura los retardos de propagación (en ps) de los componentes del datapath.
+    Los cambios se aplican a partir del siguiente paso de simulación.
+    """
+    with simulators_lock:
+        sim_instance = get_simulator_for_session(session_id)
+        sim_instance["sim"].set_delays(
+            pc=config.pc, z_and=config.z_and, adders=config.adders,
+            muxes=config.muxes, alu=config.alu, control=config.control,
+            memory=config.memory, regs=config.regs, reg_wr=config.reg_wr,
+            imm_ext=config.imm_ext
+        )
+    return {"status": "ok"}
+
 class RunConfig(BaseModel):
     breakpoints: List[int]
 
@@ -752,11 +824,39 @@ def assemble_code(
         except Exception as e:
             raise HTTPException(status_code=400, detail=f"Error durante el ensamblado: {e}")
 
+@app.post("/disassemble", summary="Desensambla código máquina RISC-V")
+def disassemble_code(
+    machine_code_b64: str = Body(..., embed=True, description="Código máquina en Base64")
+):
+    """
+    Toma código máquina en Base64 y devuelve el código ensamblador.
+    Operación standalone que no requiere sesión.
+    """
+    # Crear simulador temporal solo para desensamblado
+    sim = Simulator(mem_size=1024, model=0)
+    try:
+        # Decodificar el código máquina desde Base64
+        machine_bytes = base64.b64decode(machine_code_b64)
+        
+        # Cargar el programa en memoria
+        sim.load_program(machine_bytes)
+        
+        # Obtener la memoria de instrucciones desensamblada
+        disassembled = sim.get_i_mem()
+        
+        return {
+            "instructions": disassembled,
+            "count": len(disassembled)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error durante el desensamblado: {e}")
+
 # --- Endpoint para el Generador de Preguntas ---
 
 class FingerprintModel(BaseModel):
     fingerprint: str
     question_type: int = Field(default=1, description="Tipo de pregunta a generar (1: Estado final, 2: Valor de registro, 3: Bits de un valor, 4: Señal de control).")
+    withHistory: bool = Field(default=False, description="Si es true, la simulación interna devuelve también el historial (retrocompatible).")
 
 @app.post("/questions/q&a1", summary="Genera un par de pregunta y respuesta para un examen")
 def generate_question_endpoint(config: FingerprintModel = Body(...)):
@@ -788,7 +888,16 @@ def generate_question_endpoint(config: FingerprintModel = Body(...)):
             sim.reset_with_model(model=0, initial_pc=initial_pc)
             
             # 4. Ejecutar el programa hasta el final
-            sim.steps_until(breakpoints=[]) # Se detendrá por bucle infinito
+            # run_result_json = sim.steps_until(breakpoints=[], withHistory=config.withHistory) # Se detendrá por bucle infinito
+            run_result_json = sim.steps_until_n(8, withHistory=config.withHistory) # Se detendrá por bucle infinito
+            history_payload = None
+            if config.withHistory:
+                try:
+                    run_result = json.loads(run_result_json)
+                    if isinstance(run_result, dict) and "history" in run_result:
+                        history_payload = run_result["history"]
+                except Exception:
+                    history_payload = None
 
             # 5. Formatear la pregunta y la respuesta SEGÚN EL TIPO SOLICITADO
             if config.question_type == 1:
@@ -876,6 +985,9 @@ Siguiendo con el mismo caso, ¿qué valor tomó la señal de control **{signal_t
             else:
                 raise HTTPException(status_code=400, detail=f"Invalid question_type: {config.question_type}")
 
+            if config.withHistory and history_payload is not None:
+                qa_pair["history"] = history_payload
+
             return qa_pair
 
         except Exception as e:
@@ -903,3 +1015,139 @@ def assemble_code(
             }
         except Exception as e:
             raise HTTPException(status_code=400, detail=f"Error durante el ensamblado: {e}")
+
+
+# --- Modelo para la nueva ruta de exámenes ---
+class ExamConfigModel(BaseModel):
+    """Configuración para generación de exámenes RISC-V.
+    
+    Attributes:
+        seed: Semilla numérica para generación determinista (ej: DNI del alumno).
+              Debe contener solo dígitos numéricos.
+        num_instructions: Número de instrucciones a generar (entre 5 y 50).
+                         Por defecto: 12 instrucciones.
+    """
+    seed: str = Field(
+        ..., 
+        pattern=r'^[0-9]+$',
+        description="Semilla numérica para generación determinista (solo números, ej: DNI del alumno)"
+    )
+    num_instructions: int = Field(
+        default=12, 
+        ge=5, 
+        le=50, 
+        description="Número de instrucciones a generar (5-50, default: 12)"
+    )
+
+
+@app.post("/questions/q&a2", summary="Genera un ejercicio completo de examen RISC-V")
+def generate_exam_question_v2(config: ExamConfigModel = Body(...)):
+    """
+    Genera un ejercicio completo de examen RISC-V determinista a partir de una semilla numérica.
+    
+    **Estructura del ejercicio generado:**
+    - Código ensamblador RISC-V completo
+    - Código hexadecimal correspondiente
+    - Estado final esperado de registros y memoria
+    - Información detallada de cada instrucción
+    
+    **Garantías del programa generado:**
+    - Registro base de memoria inicializado (s0)
+    - Registro de datos inicializado con valor conocido
+    - Al menos un par SW/LW coherente para verificación de memoria
+    - Instrucciones exóticas (~5% del total: xor, sra, slt)
+    - Distribución equilibrada de tipos de instrucción (ALU, branches, jumps)
+    
+    **Parámetros de entrada:**
+    - `seed`: Semilla numérica (solo dígitos, ej: DNI "12345678")
+    - `num_instructions`: Número de instrucciones (opcional, default: 12, rango: 5-50)
+    
+    **Ejemplo de uso:**
+    ```json
+    {
+      "seed": "12345678",
+      "num_instructions": 12
+    }
+    ```
+    
+    Args:
+        config: Configuración con semilla numérica y número opcional de instrucciones
+    
+    Returns:
+        Diccionario con el ejercicio completo incluyendo:
+        - assembly: código ensamblador
+        - hex: código hexadecimal
+        - instructions: lista detallada de instrucciones
+        - final_state: estado esperado de registros y memoria
+    
+    Raises:
+        HTTPException 422: Si la semilla no es numérica o num_instructions fuera de rango
+        HTTPException 500: Si hay error en la generación del ejercicio
+    """
+    try:
+        # Importar el módulo del generador
+        import exam_generator
+        
+        # Generar el ejercicio
+        exam_data = exam_generator.generate_exam_question(
+            seed=config.seed,
+            num_instr=config.num_instructions
+        )
+        
+        return exam_data
+        
+    except ImportError:
+        raise HTTPException(
+            status_code=500, 
+            detail="No se pudo encontrar el módulo 'exam_generator.py'."
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, 
+            detail=f"Error generando el ejercicio de examen: {str(e)}"
+        )
+
+
+@app.get("/questions/q&a3", summary="Genera pregunta Q&A3: Codificación binaria a palabra")
+def generate_qa3_question(number: int = Query(..., description="Número de entrada para generar la pregunta")):
+    """
+    Genera una pregunta Q&A3 basada en codificación binaria.
+    
+    El algoritmo:
+    1. Calcula NUM1 = number % 256 (8 bits)
+    2. Extrae bits para determinar fila/columna en tabla de palabras
+    3. Selecciona animal (bit0=0) o planta (bit0=1)
+    4. Aplica capitalización según bit1
+    5. Genera secuencia ASCII en hexadecimal
+    
+    Parámetros devueltos:
+    - NUM1: número módulo 256
+    - BIT8: representación binaria de 8 bits
+    - BIN4: 4 bits menos significativos
+    - NUM0: valor decimal de BIN4
+    - E, C, O, S: bits 3, 2, 1, 0 respectivamente
+    - palabra: palabra seleccionada
+    - ascii: secuencia hexadecimal ASCII (sin espacios ni prefijos)
+    
+    Args:
+        number: Número entero de entrada
+    
+    Returns:
+        Diccionario con palabra, secuencia ASCII y todos los parámetros binarios
+    """
+    try:
+        generator = QA3Generator()
+        result = generator.generate(number)
+        return result
+        
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=500,
+            detail="No se pudo encontrar el archivo 'palabras.json' en resources/"
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error generando pregunta Q&A3: {str(e)}"
+        )
+

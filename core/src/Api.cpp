@@ -198,6 +198,16 @@ extern "C" {
         static_cast<Simulator*>(sim_ptr)->set_hazard_options(stalls, flushes, forwarding);
     }
 
+    SIMULATOR_API void Simulator_set_delays(void* sim_ptr,
+                                            uint32_t pc, uint32_t z_and, uint32_t adders,
+                                            uint32_t muxes, uint32_t alu, uint32_t control,
+                                            uint32_t memory, uint32_t regs, uint32_t reg_wr,
+                                            uint32_t imm_ext) {
+        if (!sim_ptr) return;
+        static_cast<Simulator*>(sim_ptr)->set_delays(pc, z_and, adders, muxes, alu,
+                                                     control, memory, regs, reg_wr, imm_ext);
+    }
+
 
     SIMULATOR_API const char*  Simulator_step(void* sim_ptr) {
         if (!sim_ptr) return "{}";
@@ -213,7 +223,7 @@ extern "C" {
         return jsonFromState(state);
     }
 
-    SIMULATOR_API const char* Simulator_steps_until(void* sim_ptr, const uint32_t* breakpoints_ptr, size_t num_breakpoints) {
+    SIMULATOR_API const char* Simulator_steps_until_ex(void* sim_ptr, const uint32_t* breakpoints_ptr, size_t num_breakpoints, bool with_history) {
         if (!sim_ptr) return "{}";
 
         // Convertimos el array C-style a un std::vector para pasarlo al núcleo.
@@ -222,13 +232,63 @@ extern "C" {
             breakpoints.assign(breakpoints_ptr, breakpoints_ptr + num_breakpoints);
         }
 
+        Simulator* simulator = static_cast<Simulator*>(sim_ptr);
+
         // Llama a la función del núcleo para ejecutar pasos hasta la condición de parada.
-        // La función devuelve el número de pasos, que de momento no usamos aquí, pero podría ser útil para logs.
-        static_cast<Simulator*>(sim_ptr)->stepsUntil(breakpoints);
+        simulator->stepsUntil(breakpoints);
+
         // Devuelve el estado final del datapath como JSON.
-        DatapathState state = static_cast<Simulator*>(sim_ptr)->get_datapath_state();
-        return jsonFromState(state);
+        DatapathState state = simulator->get_datapath_state();
+        if (!with_history) {
+            return jsonFromState(state);
+        }
+
+        thread_local static std::string combined_json_str;
+        try {
+            json payload;
+            payload["state"] = json::parse(jsonFromState(state));
+            payload["history"] = json::parse(simulator->get_history_as_json());
+            combined_json_str = payload.dump();
+            return combined_json_str.c_str();
+        } catch (...) {
+            return jsonFromState(state);
+        }
     }
+
+    SIMULATOR_API const char* Simulator_steps_until_n_ex(void* sim_ptr, int num_steps, bool with_history) {
+        if (!sim_ptr) return "{}";
+
+        Simulator* simulator = static_cast<Simulator*>(sim_ptr);
+
+        // Llama a la función del núcleo para ejecutar pasos hasta la condición de parada.
+        simulator->stepsUntilN(num_steps);
+
+        // Devuelve el estado final del datapath como JSON.
+        DatapathState state = simulator->get_datapath_state();
+        if (!with_history) {
+            return jsonFromState(state);
+        }
+
+        thread_local static std::string combined_json_str;
+        try {
+            json payload;
+            payload["state"] = json::parse(jsonFromState(state));
+            payload["history"] = json::parse(simulator->get_history_as_json());
+            combined_json_str = payload.dump();
+            return combined_json_str.c_str();
+        } catch (...) {
+            return jsonFromState(state);
+        }
+    }
+
+    SIMULATOR_API const char* Simulator_steps_until(void* sim_ptr, const uint32_t* breakpoints_ptr, size_t num_breakpoints) {
+        return Simulator_steps_until_ex(sim_ptr, breakpoints_ptr, num_breakpoints, false);
+    }
+
+    SIMULATOR_API const char* Simulator_steps_until_n(void* sim_ptr, int num_steps) {
+        return Simulator_steps_until_n_ex(sim_ptr, num_steps, false);
+    }
+
 
     SIMULATOR_API uint32_t Simulator_get_pc(void* sim_ptr) {
         if (!sim_ptr) return 0;

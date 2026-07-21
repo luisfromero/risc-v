@@ -42,19 +42,19 @@
   "instructions": [
     {
       "instr": "add", "PCsrc": 0, "BRwr": true, "ALUsrc": 1, "ALUctr": 0, "MemWr": false, "ResSrc": 1, "ImmSrc": -1,
-      "mask": 4261412991, "value": 51, "type": "R", "cycles": 4
+      "mask": 4261441663, "value": 51, "type": "R", "cycles": 4
     },
     {
       "instr": "sub", "PCsrc": 0, "BRwr": true, "ALUsrc": 1, "ALUctr": 1, "MemWr": false, "ResSrc": 1, "ImmSrc": -1,
-      "mask": 4261412991, "value": 1073741875, "type": "R", "cycles": 4
+      "mask": 4261441663, "value": 1073741875, "type": "R", "cycles": 4
     },
     {
       "instr": "and", "PCsrc": 0, "BRwr": true, "ALUsrc": 1, "ALUctr": 2, "MemWr": false, "ResSrc": 1, "ImmSrc": -1,
-      "mask": 4261412991, "value": 28723, "type": "R", "cycles": 4
+      "mask": 4261441663, "value": 28723, "type": "R", "cycles": 4
     },
     {
       "instr": "or", "PCsrc": 0, "BRwr": true, "ALUsrc": 1, "ALUctr": 3, "MemWr": false, "ResSrc": 1, "ImmSrc": -1,
-      "mask": 4261412991, "value": 24627, "type": "R", "cycles": 4
+      "mask": 4261441663, "value": 24627, "type": "R", "cycles": 4
     },
     {
       "instr": "addi", "PCsrc": 0, "BRwr": true, "ALUsrc": 0, "ALUctr": 0, "MemWr": false, "ResSrc": 1, "ImmSrc": 0,
@@ -82,7 +82,7 @@
     },
     {
       "instr": "sll", "PCsrc": 0, "BRwr": true, "ALUsrc": 1, "ALUctr": 6, "MemWr": false, "ResSrc": 1, "ImmSrc": -1,
-      "mask": 4261412991, "value": 4147, "type": "R", "cycles": 4
+      "mask": 4261441663, "value": 4147, "type": "R", "cycles": 4
     },
     {
       "instr": "ori", "PCsrc": 0, "BRwr": true, "ALUsrc": 0, "ALUctr": 3, "MemWr": false, "ResSrc": 1, "ImmSrc": 0,
@@ -95,6 +95,23 @@
     {
       "instr": "jalr", "PCsrc": 2, "BRwr": true, "ALUsrc": 0, "ALUctr": 0, "MemWr": false, "ResSrc": 2, "ImmSrc": 0,
       "mask": 28799, "value": 103, "type": "I", "cycles": 4
+    },
+    {
+      "_comment": "Instrucciones solo para desensamblado - No simulables (señales de control en don't care)",
+      "instr": "xor", "PCsrc": -1, "BRwr": true, "ALUsrc": -1, "ALUctr": -1, "MemWr": false, "ResSrc": -1, "ImmSrc": -1,
+      "mask": 4261441663, "value": 16435, "type": "R", "cycles": 4
+    },
+    {
+      "instr": "slt", "PCsrc": -1, "BRwr": true, "ALUsrc": -1, "ALUctr": -1, "MemWr": false, "ResSrc": -1, "ImmSrc": -1,
+      "mask": 4261441663, "value": 8243, "type": "R", "cycles": 4
+    },
+    {
+      "instr": "sra", "PCsrc": -1, "BRwr": true, "ALUsrc": -1, "ALUctr": -1, "MemWr": false, "ResSrc": -1, "ImmSrc": -1,
+      "mask": 4261441663, "value": 1073762355, "type": "R", "cycles": 4
+    },
+    {
+      "instr": "slti", "PCsrc": -1, "BRwr": true, "ALUsrc": -1, "ALUctr": -1, "MemWr": false, "ResSrc": -1, "ImmSrc": -1,
+      "mask": 28799, "value": 8211, "type": "I", "cycles": 4
     }
   ]
 }
