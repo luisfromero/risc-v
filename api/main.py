@@ -3,7 +3,9 @@ import pathlib
 import base64
 import json
 import sys
+import os
 import threading
+import time
 import uuid
 from fastapi import FastAPI, Body, Response, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -599,6 +601,23 @@ def _get_full_state_data(sim: Simulator, model_name: str) -> SimulatorStateModel
 # Usaremos un diccionario para almacenar una instancia de simulador por sesión.
 simulators: Dict[str, Dict[str, Union[Simulator, str]]] = {}
 
+# Última vez (time.monotonic) que se usó cada sesión. Se guarda aparte porque
+# /reset sustituye la entrada de 'simulators' por un diccionario nuevo.
+session_last_access: Dict[str, float] = {}
+
+# Las sesiones sin uso durante más de este tiempo se eliminan (libera la memoria C++).
+SESSION_TTL_SECONDS = float(os.environ.get("RISCV_SESSION_TTL_SECONDS", 2 * 60 * 60))
+
+def _purge_expired_sessions() -> None:
+    """Elimina las sesiones inactivas. Debe llamarse con simulators_lock adquirido."""
+    now = time.monotonic()
+    expired = [sid for sid, t in session_last_access.items() if now - t > SESSION_TTL_SECONDS]
+    for sid in expired:
+        simulators.pop(sid, None)  # __del__ del Simulator libera la memoria C++
+        session_last_access.pop(sid, None)
+    if expired:
+        print(f"Eliminadas {len(expired)} sesiones inactivas; quedan {len(simulators)}.")
+
 class SessionResponse(BaseModel):
     session_id: str
 
@@ -606,19 +625,23 @@ class SessionResponse(BaseModel):
 def start_session():
     """Crea una nueva instancia del simulador y devuelve un ID de sesión único."""
     with simulators_lock:
+        _purge_expired_sessions()
         session_id = str(uuid.uuid4())
         simulators[session_id] = {
             "sim": Simulator(model=3),
             "model_name": "General"
         }
+        session_last_access[session_id] = time.monotonic()
         print(f"Nueva sesión iniciada: {session_id}")
         return SessionResponse(session_id=session_id)
 
 def get_simulator_for_session(session_id: str) -> Dict[str, Union[Simulator, str]]:
-    """Obtiene el simulador para un ID de sesión, o lanza una excepción si no se encuentra."""
+    """Obtiene el simulador para un ID de sesión, o lanza una excepción si no se encuentra.
+    Debe llamarse con simulators_lock adquirido."""
     sim_instance = simulators.get(session_id)
     if not sim_instance:
         raise HTTPException(status_code=404, detail="Session ID not found. Please start a new session.")
+    session_last_access[session_id] = time.monotonic()
     return sim_instance
 
 

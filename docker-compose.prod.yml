@@ -1,0 +1,11 @@
+# Despliegue sin código fuente: descarga la imagen que publica GitHub Actions
+# (.github/workflows/api-image.yml). Ver replica/README.md.
+services:
+  riscv-api:
+    image: ghcr.io/luisfromero/risc-v-api:latest
+    ports:
+      - "8070:8070"
+    environment:
+      # Las sesiones sin uso durante este tiempo se eliminan (por defecto, 2 h).
+      RISCV_SESSION_TTL_SECONDS: "7200"
+    restart: unless-stopped
