@@ -11,13 +11,14 @@ La imagen queda en el registro de contenedores de GitHub (GHCR):
 - `ghcr.io/luisfromero/risc-v-api:latest`: la última versión de `main`.
 - `ghcr.io/luisfromero/risc-v-api:sha-<commit>`: una versión concreta, para volver atrás si hace falta.
 
-**Una sola vez, tras la primera publicación:** GHCR crea los paquetes como privados. Para que cualquier servidor pueda descargarla sin token, en GitHub: repo → *Packages* → `risc-v-api` → *Package settings* → *Change visibility* → *Public*.
+La imagen es pública (hereda la visibilidad del repo), así que se descarga sin token.
 
 ## Configuración
 
 | Variable de entorno | Por defecto | Uso |
 |---|---|---|
 | `RISCV_SESSION_TTL_SECONDS` | `7200` (2 h) | Las sesiones sin uso durante más tiempo se eliminan al crear una sesión nueva, para liberar memoria. |
+| `UVICORN_ROOT_PATH` | (vacío) | Prefijo con el que el proxy publica la API, p. ej. `/riscv-api`. Necesario para que `/docs` encuentre `openapi.json`. |
 
 Las sesiones viven en memoria: si el contenedor se reinicia o el cliente cambia de servidor, debe iniciar una sesión nueva (`POST /session/start`).
 
@@ -48,6 +49,8 @@ Image=ghcr.io/luisfromero/risc-v-api:latest
 # Solo en local: el proxy inverso (Caddy, nginx) es quien lo expone.
 PublishPort=127.0.0.1:8070:8070
 Environment=RISCV_SESSION_TTL_SECONDS=7200
+# Solo si se publica bajo una ruta (ver Caddy más abajo):
+Environment=UVICORN_ROOT_PATH=/riscv-api
 AutoUpdate=registry
 
 [Service]
@@ -74,4 +77,4 @@ handle_path /riscv-api/* {
 }
 ```
 
-`handle_path` quita el prefijo `/riscv-api` antes de pasar la petición a la API.
+`handle_path` quita el prefijo `/riscv-api` antes de pasar la petición a la API; `UVICORN_ROOT_PATH=/riscv-api` hace que la documentación (`/riscv-api/docs`) genere bien sus enlaces.
