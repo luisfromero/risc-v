@@ -1,5 +1,6 @@
 // simulator_ui/lib/services/api_simulation_service.dart
 
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../simulation_mode.dart';
@@ -8,26 +9,108 @@ import 'simulation_service.dart';
 import 'dart:typed_data';
 
 class ApiSimulationService implements SimulationService {
-  
-  // esta da error de cors que no supe arreglar final String _baseUrl = 'http://riscv-api.ac.uma.es';//
-  final String _baseUrl ='http://riscv-api.ac.uma.es'; // URL de tu API
-  String? _sessionId; // <-- NUEVO: Para guardar el ID de sesión.
+
+  // Servidores de la API, en orden de preferencia. Se fijan al compilar:
+  //   flutter build web --dart-define=API_URL=... --dart-define=API_FALLBACK_URL=...
+  // API_FALLBACK_URL vacío = sin respaldo. Ver replica/README.md.
+  static const String _primaryUrl =
+      String.fromEnvironment('API_URL', defaultValue: 'http://riscv-api.ac.uma.es');
+  static const String _fallbackUrl =
+      String.fromEnvironment('API_FALLBACK_URL', defaultValue: 'https://vereda.uma.es/riscv-api');
+
+  static const Duration _probeTimeout = Duration(seconds: 5);
+  static const Duration _requestTimeout = Duration(seconds: 30);
+
+  // Servidor en uso. La sesión vive en ese servidor, así que solo se cambia
+  // al abrir una sesión nueva (initialize / _recover).
+  String _baseUrl = _primaryUrl;
+  String? _sessionId;
   SimulationMode _currentMode = SimulationMode.singleCycle;
   // Para mantener el estado actual, incluyendo las memorias que se cargan bajo demanda.
   SimulationState? _currentState;
+  // Último cuerpo enviado a /reset, para reconstruir la sesión si se pierde.
+  Map<String, dynamic>? _lastResetBody;
+
+  List<String> get _candidates =>
+      {_primaryUrl, _fallbackUrl}.where((u) => u.isNotEmpty).toList();
 
   @override
   Future<void> initialize() async {
-    // Ahora la inicialización se encarga de obtener un ID de sesión.
-    final response = await http.post(Uri.parse('$_baseUrl/session/start'));
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      _sessionId = data['session_id'];
+    // Abre una sesión en el primer servidor que responda.
+    Object? lastError;
+    for (final url in _candidates) {
+      try {
+        final response = await http
+            .post(Uri.parse('$url/session/start'))
+            .timeout(_probeTimeout);
+        if (response.statusCode == 200) {
+          _baseUrl = url;
+          _sessionId = jsonDecode(response.body)['session_id'];
+          // ignore: avoid_print
+          print('Nueva sesión de API iniciada en $url: $_sessionId');
+          return;
+        }
+        lastError = 'HTTP ${response.statusCode}';
+      } catch (e) {
+        lastError = e;
+      }
       // ignore: avoid_print
-      print('Nueva sesión de API iniciada: $_sessionId');
-    } else {
-      throw Exception('Failed to start a new session: ${response.statusCode}');
+      print('API no disponible en $url ($lastError)');
     }
+    throw Exception('Failed to start a new session on any API server: $lastError');
+  }
+
+  // Errores que indican que la sesión o el servidor se han perdido:
+  // 404 = sesión caducada o servidor reiniciado; 502/503/504 = API caída tras el proxy.
+  static bool _needsRecovery(int status) =>
+      status == 404 || status == 502 || status == 503 || status == 504;
+
+  // Abre una sesión nueva (en el primer servidor disponible) y repite el último
+  // reset, de modo que el usuario recupera su programa (vuelve a empezar).
+  Future<void> _recover() async {
+    // ignore: avoid_print
+    print('Sesión perdida en $_baseUrl; abriendo una nueva...');
+    await initialize();
+    if (_lastResetBody != null) {
+      final uri = Uri.parse('$_baseUrl/reset')
+          .replace(queryParameters: {'session_id': _sessionId!});
+      await http
+          .post(uri,
+              headers: {'Content-Type': 'application/json'},
+              body: jsonEncode(_lastResetBody))
+          .timeout(_requestTimeout);
+    }
+  }
+
+  // Envía una petición asociada a la sesión. Si la sesión o el servidor se han
+  // perdido, recupera la sesión (quizá en el servidor de respaldo) y reintenta una vez.
+  Future<http.Response> _send(String method, String path,
+      {Map<String, dynamic>? json}) async {
+    Future<http.Response> once() {
+      final uri = Uri.parse('$_baseUrl$path')
+          .replace(queryParameters: {'session_id': _sessionId!});
+      final Future<http.Response> f;
+      if (method == 'GET') {
+        f = http.get(uri);
+      } else if (json != null) {
+        f = http.post(uri,
+            headers: {'Content-Type': 'application/json'}, body: jsonEncode(json));
+      } else {
+        f = http.post(uri);
+      }
+      return f.timeout(_requestTimeout);
+    }
+
+    try {
+      final response = await once();
+      if (!_needsRecovery(response.statusCode)) return response;
+    } on http.ClientException {
+      // Servidor inaccesible: se intenta recuperar.
+    } on TimeoutException {
+      // Servidor colgado: se intenta recuperar.
+    }
+    await _recover();
+    return once();
   }
 
   // Helper para asegurarse de que la sesión está inicializada.
@@ -48,11 +131,7 @@ class ApiSimulationService implements SimulationService {
     // Guardamos el estado anterior antes de cualquier llamada asíncrona.
     final stateBeforeStep = _currentState!;
 
-    final uri = Uri.parse('$_baseUrl/step').replace(queryParameters: {
-      'session_id': _sessionId!,
-    });
-
-    final response = await http.post(uri);
+    final response = await _send('POST', '/step');
     if (response.statusCode != 200) {
       // ignore: avoid_print
       print('Error en la API /step: ${response.statusCode}\n${response.body}');
@@ -95,10 +174,7 @@ Future<SimulationState> getDataMemory() async {
         "El estado del simulador no está inicializado. Llama a reset() primero.");
   }
 
-  final uri = Uri.parse('$_baseUrl/memory/data').replace(queryParameters: {
-    'session_id': _sessionId!,
-  });
-  final response = await http.get(uri);
+  final response = await _send('GET', '/memory/data');
       
   if (response.statusCode == 200) {
     // CORRECTO: Tomamos los bytes directamente de la respuesta.
@@ -122,11 +198,7 @@ Future<SimulationState> getDataMemory() async {
       throw Exception(
           "El estado del simulador no está inicializado. Llama a reset() primero.");
     }
-    final uri = Uri.parse('$_baseUrl/memory/instructions').replace(queryParameters: {
-      'session_id': _sessionId!,
-    });
-
-    final response = await http.get(uri);
+    final response = await _send('GET', '/memory/instructions');
     if (response.statusCode == 200) {
       final instructionMemoryList =
           jsonDecode(utf8.decode(response.bodyBytes)) as List;
@@ -152,11 +224,7 @@ Future<SimulationState> getDataMemory() async {
   @override
   Future<SimulationState> stepBack() async {
     _checkSession();
-    final uri = Uri.parse('$_baseUrl/step_back').replace(queryParameters: {
-      'session_id': _sessionId!,
-    });
-
-    final response = await http.post(uri);
+    final response = await _send('POST', '/step_back');
     if (response.statusCode == 200) {
       final newState =
           SimulationState.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
@@ -192,11 +260,6 @@ Future<SimulationState> getDataMemory() async {
     };
     final modelName = modelMap[mode] ?? 'SingleCycle';
 
-    final uri = Uri.parse('$_baseUrl/reset').replace(queryParameters: {
-      'session_id': _sessionId!,
-    });
-
-
     final Map<String, dynamic> requestBody = {
       'model': modelName,
       'initial_pc': initial_pc,
@@ -211,11 +274,8 @@ Future<SimulationState> getDataMemory() async {
       requestBody['assembly_code'] = assemblyCode;
     }
     
-    final response = await http.post(
-      uri,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(requestBody),
-    );
+    _lastResetBody = requestBody;
+    final response = await _send('POST', '/reset', json: requestBody);
 
     if (response.statusCode == 200) {
       // 1. Obtenemos el estado inicial del simulador (registros, PC, etc.).
@@ -254,15 +314,7 @@ Future<SimulationState> getDataMemory() async {
 
     final stateBeforeRun = _currentState!;
 
-    final uri = Uri.parse('$_baseUrl/run').replace(queryParameters: {
-      'session_id': _sessionId!,
-    });
-
-    final response = await http.post(
-      uri,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'breakpoints': breakpoints}),
-    );
+    final response = await _send('POST', '/run', json: {'breakpoints': breakpoints});
 
     if (response.statusCode == 200) {
       final newState =

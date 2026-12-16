@@ -1,6 +1,37 @@
-# Replicación del contenedor de la API
+# Réplica (plan B): API y web en vereda.uma.es
 
 Esta guía explica cómo ejecutar la API (`riscv-api`) en otra máquina (por ejemplo, un servidor de respaldo) sin el código fuente, sin compilar el núcleo C++ y sin instalar dependencias de Python.
+
+## Plan B en vereda: qué hacer cuando cambias algo
+
+| Servicio | Principal | Respaldo (vereda2, Rocky 9) |
+|---|---|---|
+| API | `http://riscv-api.ac.uma.es` | `https://vereda.uma.es/riscv-api` (contenedor Podman `riscv-api`) |
+| Web | `http://riscv.ac.uma.es` | `https://vereda.uma.es/riscv/` (estáticos en `/var/www/riscv-ui`) |
+
+`https://vereda.uma.es/` redirige (302, temporal) a la documentación de la API.
+
+| Si cambias... | En vereda hay que... |
+|---|---|
+| `core/`, `api/`, `resources/`, `programs/`, `CMakeLists.txt`, `Dockerfile.api` | **Nada.** Al hacer push a `main`, GitHub Actions publica la imagen y vereda la descarga esa noche (`podman-auto-update.timer`, ~00:10). Para no esperar: `ssh vereda2 podman auto-update`. |
+| `simulator_ui/` | Ejecutar **`replica/deploy-web-vereda.sh`** (Git Bash, raíz del repo): compila con `--base-href /riscv/` y sube la web. La web principal (`riscv.ac.uma.es`) se recompila y despliega aparte, como siempre (`flutter build web`, sin `--dart-define`). |
+
+### Cómo elige servidor la web
+
+`simulator_ui/lib/services/api_simulation_service.dart` toma las URLs al compilar:
+
+- `API_URL` (por defecto `http://riscv-api.ac.uma.es`) y `API_FALLBACK_URL` (por defecto `https://vereda.uma.es/riscv-api`; vacío = sin respaldo).
+- Al iniciar, abre la sesión en el primer servidor que responda en 5 s, y se queda en él (las sesiones viven en la memoria de cada servidor).
+- Si una petición falla porque la sesión o el servidor se han perdido (404, 502-504, error de red o 30 s sin respuesta), abre una sesión nueva —en el respaldo si el principal ha caído—, repite el último `reset` (el programa vuelve a empezar) y reintenta la petición una vez.
+- La copia de vereda se compila con `API_URL=https://vereda.uma.es/riscv-api` y sin respaldo: una página `https://` no puede llamar a una API `http://` (contenido mixto), así que el principal no le serviría.
+
+Como la web y la API principales están en la misma máquina (150.214.109.57), si cae esa máquina el respaldo útil es que los alumnos entren en `https://vereda.uma.es/riscv/`. El respaldo dentro de la web cubre el caso de que solo caiga la API.
+
+### Configuración en vereda2 (referencia)
+
+- Unidad Quadlet: `/etc/containers/systemd/riscv-api.container` (ver la Opción B más abajo; incluye `UVICORN_ROOT_PATH=/riscv-api`). Estado: `systemctl status riscv-api`; logs: `journalctl -u riscv-api`.
+- Caddy: `/etc/caddy/Caddyfile`, bloque `vereda.uma.es` (redirección de `/`, `handle_path /riscv-api/*`, `handle_path /riscv/*` y un `handle {}` con la web PHP anterior). Copias: `Caddyfile.bak-20261215` (antes de la API) y `Caddyfile.bak-20261216` (antes de la web). Tras editar: `caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile && systemctl reload caddy`.
+- El certificado de `vereda.uma.es` es de la UMA y se instala a mano (`/etc/caddy/certs/`), caduca el 22/05/2027. Otro nombre de host requeriría darlo de alta en el proxy de la UMA (150.214.45.146).
 
 ## Cómo se publica la imagen
 

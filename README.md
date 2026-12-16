@@ -158,3 +158,7 @@ Una vez que los contenedores estén en marcha, podrás acceder a:
 
 La carpeta `tests/` está dedicada a los tests unitarios del núcleo C++. Para más información sobre cómo ejecutar y añadir nuevos tests, consulta el archivo `tests/leeme.md`.
 
+
+## Despliegue de respaldo (plan B)
+
+Hay una copia de la API y de la web en `https://vereda.uma.es/riscv-api` y `https://vereda.uma.es/riscv/`. Qué hacer cuando cambias algo, y cómo elige servidor la web: [replica/README.md](replica/README.md).
